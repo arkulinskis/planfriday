@@ -84,6 +84,19 @@ Built on [Anvil](https://anvil.works).
 - **Parties:** every party with its host (and email), guests, dishes and notes; open or delete it.
 - **Demo data:** the three sample parties; remove or reload them.
 
+## Lifetime access ($34)
+
+One payment unlocks the paid extra for good. **Off until the App Secret `stripe_secret_key` is set**: until then
+everything is free and nothing about prices shows. Setup: `APP_MAKER/money/lifetime/STRIPE_SETUP.md`.
+
+- **Free:** Everything for guests (they never pay and never need an account), hosting parties, the order sheet,
+  the kitty, Nudge the group, copying a sample party.
+- **Paid:** **Run it again** on your own party (`Pages/Party` `dup_button_click` / `again_button_click`; server
+  `Parties.duplicate_party` refuses without lifetime access, samples excepted).
+- Buy: Profile -> Lifetime access (shown once the key is set). Admin -> Lifetime sales ($34): capture, cancel,
+  refund, give free, or switch the gate off. Code: `server_code/Lifetime.py`, `server_code/lifetime_config.py`, `client_code/lifetime.py`,
+  `client_code/Dialogs/LifetimeOffer`, `client_code/Dialogs/LifetimeSales` (shared files from APP_MAKER/template-forms).
+
 ## Setting it up in Anvil (once)
 
 1. In the Anvil editor: **Create app → Clone from GitHub**, and paste `https://github.com/arkulinskis/planfriday`.

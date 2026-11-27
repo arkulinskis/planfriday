@@ -13,7 +13,7 @@ import anvil.server
 from anvil.tables import app_tables
 
 from . import common as C
-from . import DemoData, Guests, Weather
+from . import DemoData, Guests, Lifetime, Weather
 
 STYLES = ("potluck", "hostcooks", "byob")
 COVERS = ("classic", "soup", "pancakes", "dumplings", "tacos", "fondue", "pizza", "roast", "salad", "pie", "wine", "bbq", "cake")
@@ -352,6 +352,8 @@ def duplicate_party(party_id):
         return C.fail("That party no longer exists.")
     if src["host"] != me and not src["is_demo"]:
         return C.fail("Only the host can run this party again.")
+    if not src["is_demo"] and not Lifetime.unlocked(me):  # run it again = a lifetime host extra (copying a sample stays free)
+        return C.fail(Lifetime.LOCKED_MESSAGE)
     if C.rate_limited("create_party", 20, 3600):
         return C.fail("That's a lot of parties in one hour! Please try again later.")
     today = dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=1)  # a day of slack for time zones

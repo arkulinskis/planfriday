@@ -6,7 +6,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import PartyTemplate
-from ... import pf, router, state
+from ... import lifetime, pf, router, state
 
 ANS = [("yes", "✓", "Free"), ("maybe", "~", "Maybe"), ("no", "✕", "Can't")]
 GROUPS = [("yes", "Coming"), ("maybe", "Maybe"), ("no", "Can't make it")]
@@ -741,10 +741,14 @@ class Party(PartyTemplate):
 
     @handle("dup_button", "click")
     def dup_button_click(self, **event_args):
+        if not lifetime.gate("Run it again"):
+            return
         self._dup()
 
     @handle("again_button", "click")
     def again_button_click(self, **event_args):
+        if not lifetime.gate("Run it again"):
+            return
         self._dup()
 
     @handle("copy_sample_button", "click")
