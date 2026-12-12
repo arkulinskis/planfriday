@@ -219,12 +219,9 @@ def view(p, g):
 
 def delete_guest(g):
     kitty = C.table("kitty")
-    if kitty is not None:
-        try:
-            for r in list(kitty.search(guest=g)) + list(kitty.search(to_guest=g)):
-                r.delete()
-        except Exception:
-            pass  # the kitty table isn't in the live database yet
+    if kitty is not None:  # C.table is None while the live database has no kitty table; other errors must stop the delete
+        for r in list(kitty.search(guest=g)) + list(kitty.search(to_guest=g)):
+            r.delete()
     for d in app_tables.dishes.search(guest=g):
         d.delete()
     for c in app_tables.comments.search(guest=g):
@@ -301,7 +298,8 @@ def kitty_view(p, g, guests, is_host, admin):
         return None
     try:
         rows = _by_created(kitty.search(party=p))
-    except Exception:
+    except Exception as e:
+        print("kitty_view: kitty search failed: %r" % (e,))
         return None
     names = {x.get_id(): x["name"] for x in guests}
     my_id = g.get_id() if g is not None else None

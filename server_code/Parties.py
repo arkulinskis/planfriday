@@ -194,12 +194,9 @@ def _host_row(p):
 
 def delete_party(p):
     kitty = C.table("kitty")
-    if kitty is not None:
-        try:
-            for r in kitty.search(party=p):
-                r.delete()
-        except Exception:
-            pass  # the kitty table isn't in the live database yet
+    if kitty is not None:  # C.table is None while the live database has no kitty table; other errors must stop the delete
+        for r in kitty.search(party=p):
+            r.delete()
     for t in (app_tables.dishes, app_tables.comments, app_tables.guests):
         for r in t.search(party=p):
             r.delete()

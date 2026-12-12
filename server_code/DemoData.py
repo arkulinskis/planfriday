@@ -147,8 +147,8 @@ def load():
                 for i, (who, what, amount) in enumerate(d["kitty"]):
                     kitty.add_row(party=p, guest=guests[who], kind="spent", what=what, amount=amount, to_guest=None,
                                   created=C.now() - dt.timedelta(hours=20 - 4 * i), is_demo=True)
-            except Exception:
-                pass
+            except Exception as e:
+                print("demo kitty rows skipped: %r" % (e,))
     C.set_setting("demo", "loaded")
     C.set_setting("demo_week", friday.isoformat())
     C.set_setting("demo_version", version())
@@ -161,7 +161,8 @@ def _kitty_rows(**where):
         return []
     try:
         return list(kitty.search(**where))
-    except Exception:
+    except Exception as e:
+        print("demo kitty rows unreadable: %r" % (e,))
         return []
 
 
