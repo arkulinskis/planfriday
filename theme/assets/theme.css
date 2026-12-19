@@ -1,32 +1,32 @@
 /* theme.css: Anvil puts this file in the page itself, so it applies before the app has loaded.
    It styles Anvil's loading spinner (shown while the app starts and during server calls) as the app icon
-   (url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23c62a1f%22/%3E%3Crect x=%224%22 y=%224%22 width=%2256%22 height=%2256%22 rx=%229%22 fill=%22none%22 stroke=%22%23fff8ec%22 stroke-width=%222%22 stroke-dasharray=%224 3%22/%3E%3Cpath d=%22M14 13h33v12h-5.5l-1.2-5.5H26v9.5h8.2l1-3.6h4.6v14.2h-4.6l-1-3.6H26V44h6v6.5H14V44h4.6V19.5H14z%22 fill=%22%23fff8ec%22/%3E%3Ccircle cx=%2248%22 cy=%2246.5%22 r=%225%22 fill=%22%23e3a21a%22/%3E%3C/svg%3E") is replaced by assets/icon.svg when syncing). Keep the colours in step with web/core.css.
+   (the data URL below is assets/icon.svg; update both together). Hand-drawn sketch style (2026-12-19):
+   notebook paper, a hand-cut white tile with a pencil shadow, and a pencil line that draws itself round the tile.
+   Keep the colours in step with the tokens at the top of assets/app.css.
    Anvil substitutes its theme-colour tokens (percent sign, "color:", a name, percent sign) in this file,
    so never write that pattern here. */
-html, body { background: #f2e8d3; }
-@media (prefers-color-scheme: dark) { html:not([data-theme="light"]), html:not([data-theme="light"]) body { background: #1a1611; } }
-html[data-theme="dark"], html[data-theme="dark"] body { background: #1a1611; }
+html, body { background: #FAF4E8; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]), html:not([data-theme="light"]) body { background: #22211E; } }
+html[data-theme="dark"], html[data-theme="dark"] body { background: #22211E; }
 
 html .anvil-spinner, #loadingSpinner {
   --anvil-spinner-size: 88px;
   width: 88px !important; height: 88px !important; top: calc(50% - 44px); left: calc(50% - 44px);
-  border-radius: 14px !important; background: #fbf6ea !important; background-image: none !important; color: transparent;
-  box-shadow: 6px 6px 0 rgba(31, 26, 20, .9), 0 0 0 2px #1f1a14 !important;
-  animation: app-breathe 1.4s ease-in-out infinite;
+  border-radius: 6px 16px 8px 18px / 16px 7px 18px 8px !important; background: #FFFDF8 !important; background-image: none !important; color: transparent;
+  box-shadow: 3px 5px 0 rgba(43, 42, 39, .85), 0 0 0 2px #2B2A27 !important;
+  transform: rotate(-2deg);
 }
 html .anvil-spinner .anvil-spinner-svg, #loadingSpinner > svg, #loadingSpinner > img { display: none !important; }
 html .anvil-spinner::after, #loadingSpinner::after {
   content: ""; position: absolute; inset: 12px; border-radius: 10px;
-  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23c62a1f%22/%3E%3Crect x=%224%22 y=%224%22 width=%2256%22 height=%2256%22 rx=%229%22 fill=%22none%22 stroke=%22%23fff8ec%22 stroke-width=%222%22 stroke-dasharray=%224 3%22/%3E%3Cpath d=%22M14 13h33v12h-5.5l-1.2-5.5H26v9.5h8.2l1-3.6h4.6v14.2h-4.6l-1-3.6H26V44h6v6.5H14V44h4.6V19.5H14z%22 fill=%22%23fff8ec%22/%3E%3Ccircle cx=%2248%22 cy=%2246.5%22 r=%225%22 fill=%22%23e3a21a%22/%3E%3C/svg%3E") center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cpath d=%22M6 6.5C20 3.6 43 4.2 58.2 5.2C60.6 20 60.2 43 58.8 58.4C43 60.6 21 60.2 5.6 58.9C3.4 44 3.6 21 6 6.5Z%22 fill=%22%23F2C94C%22 stroke=%22%232B2A27%22 stroke-width=%223%22 stroke-linejoin=%22round%22/%3E%3Cpath transform=%22rotate(-4 32 32)%22 d=%22M14 13h33v12h-5.5l-1.2-5.5H26v9.5h8.2l1-3.6h4.6v14.2h-4.6l-1-3.6H26V44h6v6.5H14V44h4.6V19.5H14z%22 fill=%22%232B2A27%22/%3E%3Ccircle cx=%2248%22 cy=%2246.5%22 r=%225.2%22 fill=%22%236B8E72%22 stroke=%22%232B2A27%22 stroke-width=%222%22/%3E%3C/svg%3E") center / contain no-repeat;
 }
-/* loader:start fill brand=#c62a1f (made by APP_MAKER/tools/loaders.py; rerun it instead of editing) */
+/* loader:start trace brand=#2B2A27 (made by APP_MAKER/tools/loaders.py; rerun it instead of editing) */
 html .anvil-spinner, #loadingSpinner { animation: none; }
 html .anvil-spinner::before, #loadingSpinner::before {
-  content: ""; position: absolute; inset: 12px; border-radius: 10px; z-index: 1;
-  backdrop-filter: grayscale(1) brightness(1.25); -webkit-backdrop-filter: grayscale(1) brightness(1.25);
-  animation: app-fill 1.8s ease-in-out infinite;
+  content: ""; position: absolute; inset: -9px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 106 106'%3E%3Cpath d='M8 9C34 4 72 5 97 7C101 32 100 72 98 97C72 101 35 100 9 98C5 73 5 35 8 9Z' fill='none' stroke='%232B2A27' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' pathLength='100' stroke-dasharray='100'%3E%3Canimate attributeName='stroke-dashoffset' values='100;0;-100' keyTimes='0;.55;1' dur='2.2s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
-@keyframes app-fill { 0% { clip-path: inset(0 0 0 0); } 75%, 100% { clip-path: inset(0 0 100% 0); } }
 @keyframes app-breathe { 50% { transform: scale(.94); } }
 /* loader:end */
 @media (prefers-reduced-motion: reduce) {

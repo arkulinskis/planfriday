@@ -1,12 +1,233 @@
 <anvil-form layout="Plan_Friday.Layouts.Shell">
   <anvil-block slot="content">
-    <div class="lp">
-      <section class="lp-hero">
+    <div class="lp lpc-root">
+<style>
+/* Landing restyle C: handbook style 25 Hand-drawn / Sketch, palette A "Paper & pencil".
+   Roles: BG #FAF4E8, Surface #FFFDF8, Text #2B2A27, Primary #F2C94C, Accent #6B8E72.
+   Implementation decisions (not handbook): muted text #5C5A55, dark sage text #4A5E4E, yellow tint #FBEFC4, sage tint #E3EBE4.
+   Colours, fonts, header and footer come from the global theme in theme/assets/app.css (light and dark). */
+.lpc-root {
+  --lpc-yellow-tint: var(--c-brand-soft); --lpc-sage-ink: var(--c-navy); --lpc-paper-note: var(--c-brand-soft);
+  --lpc-wave: var(--wave);
+  --lpc-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4.5 C8 3 16 3.4 21 4 C21.6 9 21 15 20.4 20.6 C14 21.2 9 20.8 3.6 20.2 C3 15 2.8 9 3 4.5Z' fill='%23FFFDF8' stroke='%232B2A27' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M6.5 12.5 L10.5 16.5 L19 6' fill='none' stroke='%234A5E4E' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.lpc-root { color: var(--c-ink); font-family: var(--font-body); font-size: 1.03rem; line-height: 1.6; position: relative; overflow-x: clip;
+  background: transparent; }
+.lpc-root .lpc-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.lpc-root h1, .lpc-root h2, .lpc-root h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; color: var(--c-ink); text-transform: none; }
+.lpc-root h3 { font-size: 1.7rem; line-height: 1.1; }
+.lpc-root p { color: var(--c-ink); }
+.lpc-root .muted { color: var(--c-muted); }
+.lpc-root a:not(.ui-btn) { color: var(--c-ink); text-decoration-color: var(--c-brand); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.lpc-root :focus-visible { outline: 3px dashed var(--c-ink); outline-offset: 4px; }
+.lpc-root .ic { color: var(--lpc-sage-ink); }
+
+/* rough ink outlines: the border lives on a pseudo element so only the line wobbles, never the text */
+.lpc-root .lpc-sk { position: relative; border: 0 !important; box-shadow: none !important; }
+.lpc-root .lpc-sk::before { content: ""; position: absolute; inset: 0; border: 2px solid var(--c-ink); border-radius: 4px 12px 6px 14px / 12px 5px 14px 6px;
+  filter: url(#lpc-wobble); pointer-events: none; background: none; z-index: 0; }
+.lpc-root .lpc-sk > * { position: relative; z-index: 1; }
+.lpc-root .lpc-sk > .lpc-tape, .lpc-root .lpc-tape { position: absolute; z-index: 3; }
+.lpc-root .lpc-tape { position: absolute; z-index: 3; width: 112px; height: 30px; background: rgba(107, 142, 114, .55); top: -14px; left: 50%;
+  transform: translateX(-50%) rotate(-3deg); clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 50%); pointer-events: none; }
+.lpc-root .lpc-tape.lpc-y { background: rgba(242, 201, 76, .7); }
+.lpc-root .lpc-tape.lpc-l { left: 9%; transform: rotate(-8deg); }
+.lpc-root .lpc-tape.lpc-r { left: auto; right: 7%; transform: rotate(6deg); }
+
+/* buttons: marker-filled, hand-cut outline */
+.lpc-root .ui-btn{
+  font: 800 1rem/1.2 var(--font-body); text-transform: none; letter-spacing: 0; border: 2px solid var(--c-ink); color: var(--c-ink);
+  background: var(--c-surface); border-radius: 255px 18px 225px 16px / 16px 225px 18px 255px; box-shadow: 2px 3px 0 rgba(43, 42, 39, .85);
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease; }
+.lpc-root .ui-btn.primary { background: var(--c-brand); border-color: var(--c-rule); color: var(--c-brand-ink); }
+.lpc-root .ui-btn.lg { min-height: 56px; padding: 13px 26px; font-size: 1.08rem; }
+.lpc-root .ui-btn:hover:not(:disabled) { transform: rotate(-1.2deg) translateY(-1px); box-shadow: 3px 4px 0 rgba(43, 42, 39, .85); opacity: 1; border-color: var(--c-ink); }
+.lpc-root .ui-btn.primary:hover { background: #F5D46A; }
+.lpc-root .ui-btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 rgba(43, 42, 39, .85); }
+
+/* hero: a taped party invitation on notebook paper */
+.lpc-root .lp-hero { padding: 54px 0 70px; position: relative; }
+.lpc-root .lpc-bunting { display: block; width: min(1180px, 100%); height: 70px; margin: -26px auto 0; position: relative; z-index: 2; }
+.lpc-root .lp-cover { background-color: var(--c-surface); background-image: repeating-linear-gradient(transparent 0 33px, var(--rule-line) 33px 34px);
+  background-position: 0 14px; box-shadow: 0 1px 0 rgba(43, 42, 39, .05), 6px 10px 0 -2px rgba(43, 42, 39, .08) !important; padding: 34px 44px 30px 76px;
+  transform: rotate(-.6deg); margin-top: -34px; }
+.lpc-root .lp-cover::after { content: ""; position: absolute; top: 0; bottom: 0; left: 52px; width: 2px; background: var(--margin-line); z-index: 0; }
+.lpc-root .lp-cover .mast { border-bottom: 0; padding: 4px 0 6px; align-items: center; }
+.lpc-root .lp-cover .mast b { font: 400 clamp(1.5rem, 3vw, 2.1rem)/1 var(--font-display); color: var(--lpc-sage-ink); transform: rotate(-2deg); display: inline-block;
+  padding-bottom: 6px; background: var(--lpc-wave) repeat-x 0 100% / 60px 7px; }
+.lpc-root .lp-cover .mast span { font: 700 1.2rem/1.2 var(--font-script); letter-spacing: 0; text-transform: none; color: var(--c-muted); }
+.lpc-root .lp-cover .mast span:last-child { border: 2px solid var(--c-ink); padding: 2px 12px; border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%; color: var(--c-ink); transform: rotate(4deg); background: var(--lpc-yellow-tint); }
+.lpc-root .lp-cover .body { grid-template-columns: 1.15fr .85fr; gap: 54px; padding-top: 14px; }
+.lpc-root .lpc-hi { font: 700 1.55rem/1 var(--font-script); color: var(--lpc-sage-ink); margin: 0 0 4px; display: inline-flex; align-items: center; gap: 10px; transform: rotate(-2deg); }
+.lpc-root .lpc-hi svg { width: 56px; height: 26px; }
+.lpc-root .lp-hero h1 { font-size: clamp(3rem, 6.4vw, 5.4rem); line-height: .98; margin: 6px 0 18px; }
+.lpc-root .lp-hero h1 em { font-style: normal; color: var(--c-ink); background: linear-gradient(100deg, transparent 2%, var(--hl) 4%, var(--hl) 94%, transparent 97%) no-repeat 0 72% / 100% 42%; padding: 0 .08em; }
+.lpc-root .lp-roll { height: 1.12em; }
+.lpc-root .lp-roll span { height: 1.12em; color: var(--lpc-sage-ink); }
+.lpc-root .lp-roll .pf-script { font-family: var(--font-display); font-size: 1em; text-decoration: underline wavy rgba(107, 142, 114, .7) 3px; text-underline-offset: 10px; text-decoration-skip-ink: none; }
+.lpc-root .lp-lead { font-size: 1.12rem; color: var(--c-ink); max-width: 34em; margin-bottom: 26px; }
+.lpc-root .lp-cta { gap: 16px; }
+.lpc-root .lp-proof { margin-top: 22px; gap: 6px 22px; font: 700 1.35rem/1.2 var(--font-script); text-transform: none; letter-spacing: 0; }
+.lpc-root .lp-proof span { gap: 8px; }
+.lpc-root .lp-proof .ic { width: 22px; height: 22px; background: var(--lpc-tick) center / contain no-repeat; -webkit-mask: none; mask: none; color: transparent; }
+.lpc-root .lp-proof span:nth-child(2) { transform: rotate(-1.5deg); }
+.lpc-root .lp-cover .foot { border-top: 0; margin-top: 32px; padding-top: 10px; font: 700 1.25rem/1.2 var(--font-script); letter-spacing: 0; text-transform: none; color: var(--c-muted);
+  background: var(--lpc-wave) repeat-x 0 0 / 96px 8px; }
+
+/* the dish: a taped polaroid with a doodled plate, the order slip as a sticky note */
+.lpc-root .lp-plate { aspect-ratio: 1 / 1.08; background: var(--c-surface) !important; background-image: none !important; border: 0 !important; box-shadow: 4px 8px 0 -1px rgba(43, 42, 39, .12) !important;
+  transform: rotate(2.4deg); margin: 10px 0 70px; }
+.lpc-root .lp-plate::after { content: ""; position: absolute; left: 16px; right: 16px; top: 16px; bottom: 76px; height: auto; background: var(--lpc-yellow-tint);
+  background-image: radial-gradient(circle at 50% 56%, transparent 0 38%, rgba(43, 42, 39, .55) 38.4% 39%, transparent 39.4%), radial-gradient(circle at 50% 56%, rgba(255, 253, 248, .9) 0 33%, transparent 33.3%);
+  border: 1.5px solid rgba(43, 42, 39, .35); z-index: 0; clip-path: none; }
+.lpc-root .lp-dish { left: 0; right: 0; top: 0; bottom: 0; padding: 15% 22% 0; z-index: 1; }
+.lpc-root .lp-dish small { top: auto; bottom: 20px; left: auto; right: 22px; transform: rotate(-3deg); font: 700 1.9rem/1 var(--font-display); letter-spacing: 0; text-transform: none;
+  background: none; border: 0; padding: 0; color: var(--c-ink); }
+.lpc-root .lp-plate .pf-burst { top: -26px; right: -24px; width: 104px; height: 104px; background: var(--c-brand); color: var(--c-brand-ink); clip-path: none;
+  border: 2.5px solid var(--c-ink); border-radius: 52% 48% 55% 45% / 46% 54% 46% 54%; transform: rotate(10deg); font: 800 .8rem/1.1 var(--font-body); text-transform: none; letter-spacing: 0; box-shadow: none; }
+.lpc-root .lp-plate .pf-burst b { font: 400 1.9rem/1 var(--font-display); }
+.lpc-root .lp-slip { left: -50px; bottom: -78px; width: min(60%, 250px); background: var(--lpc-paper-note); border: 0; box-shadow: 3px 6px 0 -1px rgba(43, 42, 39, .14); padding: 22px 16px 12px;
+  transform: rotate(-4deg); clip-path: polygon(0 2%, 100% 0, 99% 97%, 2% 100%); z-index: 2; }
+.lpc-root .lp-slip .pf-label { font: 700 1.35rem/1 var(--font-script); text-transform: none; letter-spacing: 0; color: var(--c-ink); margin-bottom: 4px; }
+.lpc-root .lp-slip .rowx { border-bottom: 1.5px solid rgba(107, 142, 114, .35); font: 700 1.25rem/1.2 var(--font-script); }
+.lpc-root .lp-slip .rowx b { font: 800 .92rem/1 var(--font-body); text-transform: none; letter-spacing: 0; }
+.lpc-root .lp-slip .ok { color: var(--lpc-sage-ink); font: 800 .95rem/1 var(--font-body); }
+.lpc-root .lp-slip .muted.small { font: 700 1.15rem/1 var(--font-script); color: var(--c-muted); }
+
+/* section shells */
+.lpc-root .lp-section { padding: 64px 0; }
+.lpc-root .lp-head { text-align: left; max-width: 760px; margin: 0 0 36px; }
+.lpc-root .lp-head h2, .lpc-root .ytf-copy h2 { font-size: clamp(2.3rem, 4.6vw, 3.4rem); line-height: 1.02; display: inline;
+  background: linear-gradient(100deg, transparent 1%, var(--hl) 2%, var(--hl) 97%, transparent 99%) no-repeat 0 85% / 100% 38%;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 .1em; }
+.lpc-root .lp-head p { color: var(--c-muted); font-size: 1.1rem; margin-top: 14px; }
+.lpc-root .lpc-aside { display: block; font: 700 1.45rem/1.2 var(--font-script); color: var(--lpc-sage-ink); margin-top: 12px; transform: rotate(-1deg); }
+
+/* device coupon */
+.lpc-root .pf-coupon { background: var(--c-surface); border: 2px dashed var(--c-ink); border-radius: 6px 14px 8px 12px; }
+.lpc-root .pf-coupon > .pf-scissors { background: var(--c-bg); }
+.lpc-root .lp-device-h { font: 700 1.4rem/1.2 var(--font-script); text-transform: none; letter-spacing: 0; color: var(--c-ink); }
+
+/* watch: taped polaroid */
+.lpc-root .ytf .ytf-in { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; max-width: none; }
+.lpc-root .ytf .ytf-copy p { color: var(--c-muted); margin: 18px 0 16px; }
+.lpc-root .ytf .ytf-link { font: 700 1.4rem/1 var(--font-script); }
+.lpc-root .lpc-polaroid { position: relative; background: var(--c-surface); padding: 14px 14px 52px; transform: rotate(1.6deg); box-shadow: 4px 8px 0 -1px rgba(43, 42, 39, .12) !important; }
+.lpc-root .ytf .ytf-frame { border-radius: 2px; border: 1.5px solid rgba(43, 42, 39, .4); box-shadow: none; }
+.lpc-root .ytf .ytf-note { position: absolute; left: 18px; right: 18px; bottom: 12px; margin: 0; font: 700 1.3rem/1.1 var(--font-script); color: var(--c-muted); text-align: center; }
+.lpc-root .ytf .ytf-len { border-radius: 4px; }
+
+/* steps: one notebook strip, numbers circled in pen, arrows between */
+.lpc-root .lp-steps { gap: 0; background: var(--c-surface); background-image: repeating-linear-gradient(transparent 0 31px, var(--rule-line) 31px 32px); padding: 26px 10px 18px; transform: rotate(.3deg); }
+.lpc-root .lp-step { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 74px 34px 10px 30px; border-radius: 0; }
+.lpc-root .lp-step + .lp-step { border-left: 2px dashed rgba(43, 42, 39, .3) !important; }
+.lpc-root .lp-step::before { top: 8px; left: 26px; width: 56px; height: 56px; background: var(--lpc-yellow-tint); color: var(--c-ink); border: 2.5px solid var(--c-ink);
+  border-radius: 58% 42% 52% 48% / 45% 55% 45% 55%; font: 400 2rem/52px var(--font-display); text-align: center; box-shadow: none; display: block; transform: rotate(-6deg); }
+.lpc-root .lp-step:nth-child(2)::before { background: var(--c-accent-soft); transform: rotate(5deg); }
+.lpc-root .lp-step .pf-label { top: 22px; left: 96px; font: 700 1.4rem/1 var(--font-script); text-transform: none; letter-spacing: 0; color: var(--lpc-sage-ink); transform: rotate(-3deg); }
+.lpc-root .lp-step h3 { font-size: 1.95rem; margin: 6px 0 6px; }
+.lpc-root .lp-step p { color: var(--c-muted); }
+.lpc-root .lpc-arrow { position: absolute; right: -26px; top: 18px; width: 52px; height: 34px; z-index: 2; }
+
+/* host page + guest index card */
+.lpc-root .lp-two { gap: 40px; align-items: start; }
+.lpc-root .lp-aud { padding: 30px 30px 30px 64px !important; }
+.lpc-root .ui-card.lp-aud { background-color: var(--c-surface); background-image: repeating-linear-gradient(transparent 0 31px, var(--rule-line) 31px 32px); background-position: 0 18px; border-radius: 0; transform: rotate(-.8deg); }
+.lpc-root .ui-card.lp-aud::after { content: ""; position: absolute; top: 0; bottom: 0; left: 44px; width: 2px; background: var(--margin-line); }
+.lpc-root .pf-coupon.lp-aud { background: var(--lpc-yellow-tint); border: 2px dashed var(--c-ink); transform: rotate(1.2deg); margin-top: 24px; padding-left: 32px !important; }
+.lpc-root .lp-aud h3 { font-size: 2.1rem; }
+.lpc-root .lp-aud li { font-size: 1.02rem; }
+.lpc-root .lp-aud li .ic { width: 22px; height: 22px; flex: none; background: var(--lpc-tick) center / contain no-repeat; -webkit-mask: none; mask: none; color: transparent; margin-top: 2px; }
+
+/* features: sticky notes pinned with tape */
+.lpc-root .lp-feats { gap: 34px 30px; border: 0; background: transparent; box-shadow: none; padding-top: 14px; }
+.lpc-root .lp-feat { position: relative; padding: 30px 24px 24px; border: 0 !important; background: var(--c-surface); box-shadow: 3px 7px 0 -1px rgba(43, 42, 39, .12);
+  clip-path: polygon(0 1%, 99% 0, 100% 98%, 1% 100%); transform: rotate(-1.4deg); }
+.lpc-root .lp-feat:nth-child(2) { background: var(--lpc-yellow-tint); transform: rotate(1.1deg) translateY(8px); }
+.lpc-root .lp-feat:nth-child(3) { background: var(--c-accent-soft); transform: rotate(-.6deg); }
+.lpc-root .lp-feat:nth-child(4) { background: var(--c-accent-soft); transform: rotate(.9deg); }
+.lpc-root .lp-feat:nth-child(5) { transform: rotate(-1deg) translateY(6px); }
+.lpc-root .lp-feat:nth-child(6) { background: var(--lpc-yellow-tint); transform: rotate(1.5deg); }
+.lpc-root .lp-feat::before { content: ""; position: absolute; top: 0; left: 50%; width: 84px; height: 22px; transform: translateX(-50%) rotate(-2deg); background: rgba(107, 142, 114, .45); }
+.lpc-root .lp-feat:nth-child(even)::before { background: rgba(242, 201, 76, .75); }
+.lpc-root .lp-feat .no { font: 700 1.3rem/1 var(--font-script); letter-spacing: 0; text-transform: none; color: var(--lpc-sage-ink); }
+.lpc-root .lp-feat h3 { font-size: 1.85rem; margin: 6px 0 8px; }
+.lpc-root .lp-feat h3 .ic { color: var(--c-ink); width: 26px; height: 26px; }
+.lpc-root .lp-feat p { color: var(--c-ink); }
+.lpc-root .lp-browse { margin-top: 40px; text-align: center; }
+
+/* questions: a ruled notebook, pen plus signs */
+.lpc-root .lp-faq { max-width: none; gap: 0; background: var(--c-surface); padding: 18px 30px; }
+.lpc-root .lp-faq details { background: transparent; border: 0; border-bottom: 2px solid transparent; border-image: var(--lpc-wave) 0 0 10 0 / 0 0 6px 0 round; padding: 2px 0; }
+.lpc-root .lp-faq details:last-child { border-bottom: 0; border-image: none; }
+.lpc-root .lp-faq summary { font: 800 1.08rem/1.35 var(--font-body); text-transform: none; letter-spacing: 0; padding: 16px 0; }
+.lpc-root .lp-faq summary::after { content: "+"; color: var(--c-ink); font: 400 2rem/.8 var(--font-display); }
+.lpc-root .lp-faq details[open] summary::after { content: "x"; }
+.lpc-root .lp-faq details p { color: var(--c-muted); }
+.lpc-root .lp-faq-wrap { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 48px; align-items: start; }
+
+/* the closing note */
+.lpc-root .lp-band { background: var(--c-brand); color: var(--c-brand-ink); border: 0 !important; box-shadow: 4px 9px 0 -1px rgba(43, 42, 39, .16) !important; transform: rotate(-1deg); padding: 46px 52px;
+  clip-path: polygon(0 3%, 3% 0, 97% 2%, 100% 0, 99% 96%, 100% 100%, 2% 98%, 0 100%); overflow: visible; }
+.lpc-root .lp-band::before { background-image: none; content: none; }
+.lpc-root .lp-band h2 { color: var(--c-brand-ink); font-size: clamp(2.4rem, 5vw, 3.6rem); }
+.lpc-root .lp-band p { color: var(--c-brand-ink); opacity: 1; font: 700 1.5rem/1.2 var(--font-script); }
+.lpc-root .lp-band .ui-btn { background: #FFFDF8; color: #2B2A27; border-color: #2B2A27; }
+.lpc-root .lpc-doodle { width: 110px; height: 90px; flex: none; }
+
+@media (max-width: 900px) {
+  .lpc-root .lp-cover { padding: 26px 20px 22px 40px; transform: none; }
+  .lpc-root .lp-cover::after { left: 24px; }
+  .lpc-root .lp-cover .body { grid-template-columns: 1fr; gap: 30px; }
+  .lpc-root .lp-plate { max-width: 360px; margin: 10px auto 90px; }
+  .lpc-root .lp-steps, .lpc-root .lp-two, .lpc-root .lp-faq-wrap { grid-template-columns: 1fr; }
+  .lpc-root .lp-step + .lp-step { border-left: 0 !important; border-top: 2px dashed rgba(43, 42, 39, .3) !important; }
+  .lpc-root .lpc-arrow { display: none; }
+  .lpc-root .lp-feats { grid-template-columns: 1fr 1fr; }
+  .lpc-root .ytf .ytf-in { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .lpc-root .lp-faq-wrap { gap: 20px; }
+}
+@media (max-width: 560px) {
+  .lpc-root .lp-hero { padding: 40px 0 46px; }
+  .lpc-root .lpc-bunting { height: 46px; margin-top: -24px; }
+  .lpc-root .lp-cover { padding: 22px 14px 18px 30px; margin-top: -22px; }
+  .lpc-root .lp-cover::after { left: 16px; }
+  .lpc-root .lp-hero h1 { font-size: clamp(2.6rem, 13vw, 3.4rem); }
+  .lpc-root .lp-feats { grid-template-columns: 1fr; }
+  .lpc-root .lp-feat, .lpc-root .lp-feat:nth-child(n) { transform: rotate(0deg); }
+  .lpc-root .lp-feat:nth-child(odd) { transform: rotate(-.8deg); }
+  .lpc-root .lp-slip { left: -10px; bottom: -78px; }
+  .lpc-root .lp-plate .pf-burst { right: -8px; width: 84px; height: 84px; }
+  .lpc-root .lp-aud { padding: 24px 18px 24px 46px !important; }
+  .lpc-root .ui-card.lp-aud::after { left: 30px; }
+  .lpc-root .pf-coupon.lp-aud { padding-left: 20px !important; }
+  .lpc-root .lp-band { padding: 32px 22px; }
+  .lpc-root .lpc-doodle { display: none; }
+  .lpc-root .lp-faq { padding: 10px 18px; }
+  .lpc-root .lp-cover .mast span:last-child { display: inline-block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lpc-root .ui-btn:hover:not(:disabled) { transform: none; }
+}
+</style>
+      <svg class="lpc-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="lpc-wobble" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+      <section class="lp-hero lpc-hero">
+        <svg class="lpc-bunting" viewBox="0 0 1180 70" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path d="M6 8 C 240 46 420 50 590 34 C 760 18 950 30 1174 8" fill="none" stroke="#2B2A27" stroke-width="2.2" stroke-linecap="round"/>
+          <g stroke="#2B2A27" stroke-width="2" stroke-linejoin="round">
+            <path d="M70 18 L112 26 L86 62 Z" fill="#F2C94C"/><path d="M170 32 L214 38 L188 70 Z" fill="#6B8E72"/><path d="M280 41 L326 44 L300 70 Z" fill="#FFFDF8"/>
+            <path d="M398 45 L444 45 L420 70 Z" fill="#F2C94C"/><path d="M516 40 L562 37 L541 68 Z" fill="#6B8E72"/><path d="M632 31 L678 27 L657 62 Z" fill="#FFFDF8"/>
+            <path d="M752 22 L798 21 L776 56 Z" fill="#F2C94C"/><path d="M872 21 L918 22 L894 56 Z" fill="#6B8E72"/><path d="M990 21 L1036 18 L1012 54 Z" fill="#FFFDF8"/><path d="M1100 13 L1142 9 L1124 44 Z" fill="#F2C94C"/>
+          </g>
+        </svg>
         <div class="ui-wrap">
-          <div class="lp-cover">
+          <div class="lp-cover lpc-sk lpc-invite">
+            <span class="lpc-tape lpc-l" aria-hidden="true"></span><span class="lpc-tape lpc-y lpc-r" aria-hidden="true"></span>
             <div class="mast"><b>The Weekend Catalogue</b><span>No. 1 · Friday Edition</span><span>Price: free</span></div>
             <div class="body">
               <div>
+                <p class="lpc-hi">you're invited
+                  <svg viewBox="0 0 56 26" aria-hidden="true" focusable="false"><path d="M3 6 C 16 22 32 24 48 14" fill="none" stroke="#4A5E4E" stroke-width="2.4" stroke-linecap="round"/><path d="M40 8 L49 13 L42 21" fill="none" stroke="#4A5E4E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
                 <h1>Plan it on Friday. <em>Feast</em>&nbsp;on <span class="lp-roll" aria-hidden="true"><span class="pf-script">soup night.</span><span class="pf-script">taco Saturday.</span><span class="pf-script">a Sunday roast.</span><span class="pf-script">pancake brunch.</span><span class="pf-script">soup night.</span></span><span class="lp-sr">the weekend.</span></h1>
                 <p class="lp-lead">Plan Friday is the quickest way to throw a last-minute dinner party. Make a party page, send one link, and your friends say which day suits them and what they're bringing: the soup, the salad, the dessert. No group-chat chaos, and no accounts for guests.</p>
                 <div class="lp-cta" anvil:name="guest_cta">
@@ -19,7 +240,8 @@
                 </div>
                 <div class="lp-proof"><span><i class="ic ic-check"></i>Guests need no account</span><span><i class="ic ic-check"></i>Ready in two minutes</span><span><i class="ic ic-check"></i>Made for phones</span></div>
               </div>
-              <div class="lp-plate" aria-hidden="true">
+              <div class="lp-plate lpc-polaroid-plate" aria-hidden="true">
+                <span class="lpc-tape" aria-hidden="true"></span>
                 <div class="lp-dish"><small>Soup Night</small><anvil-component type="Plan_Friday.Components.Art" name="dish1" prop:cover="soup" prop:label="-"></anvil-component></div>
                 <div class="lp-dish"><small>Taco Saturday</small><anvil-component type="Plan_Friday.Components.Art" name="dish2" prop:cover="tacos" prop:label="-"></anvil-component></div>
                 <div class="lp-dish"><small>Sunday Roast</small><anvil-component type="Plan_Friday.Components.Art" name="dish3" prop:cover="roast" prop:label="-"></anvil-component></div>
@@ -54,7 +276,8 @@
               <p>A short video tour of what Plan Friday does and how it works.</p>
               <a class="ytf-link" href="https://www.youtube.com/watch?v=d7Gj5GCfeOc" target="_blank" rel="noopener"><svg viewBox="0 0 28 20" width="20" height="14" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0033"/><path d="M11.2 5.8v8.4l7.3-4.2z" fill="#fff"/></svg> Watch on YouTube &#8599;</a>
             </div>
-            <div>
+            <div class="lpc-polaroid">
+              <span class="lpc-tape lpc-y" aria-hidden="true"></span>
               <div class="ytf-frame" anvil:dom-node="yt_frame">
                 <button type="button" class="ytf-cover" anvil:dom-node="yt_cover" aria-label="Play the Plan Friday video (1:08)">
                   <img src="_/theme/yt-cover.jpg" alt="" loading="lazy" decoding="async" width="960" height="540">
@@ -70,10 +293,12 @@
 
       <section class="lp-section" id="how">
         <div class="ui-wrap">
-          <div class="lp-head"><h2>How it works</h2><p>From "we should have people over" to a full table, before the weekend starts.</p></div>
-          <div class="lp-steps">
-            <div class="ui-card lp-step"><span class="pf-label">Two minutes</span><h3>Order from the catalogue</h3><p class="muted">Pick a party idea (Soup Night, Taco Saturday, Pancake Brunch...) or start blank. Tick the weekend slots that could work.</p></div>
-            <div class="ui-card lp-step"><span class="pf-label">Friday afternoon</span><h3>Send one link</h3><p class="muted">Text it, WhatsApp it, email it. Friends open it, put their name down, tick the days they're free and pick a dish.</p></div>
+          <div class="lp-head"><h2>From one idea to a full table by Friday night</h2><p>From "we should have people over" to a full table, before the weekend starts.</p></div>
+          <div class="lp-steps lpc-sk">
+            <div class="ui-card lp-step"><span class="pf-label">Two minutes</span><h3>Order from the catalogue</h3><p class="muted">Pick a party idea (Soup Night, Taco Saturday, Pancake Brunch...) or start blank. Tick the weekend slots that could work.</p>
+              <svg class="lpc-arrow" viewBox="0 0 52 34" aria-hidden="true" focusable="false"><path d="M3 22 C 14 6 30 4 46 14" fill="none" stroke="#2B2A27" stroke-width="2.4" stroke-linecap="round"/><path d="M37 8 L47 14 L39 23" fill="none" stroke="#2B2A27" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="ui-card lp-step"><span class="pf-label">Friday afternoon</span><h3>Send one link</h3><p class="muted">Text it, WhatsApp it, email it. Friends open it, put their name down, tick the days they're free and pick a dish.</p>
+              <svg class="lpc-arrow" viewBox="0 0 52 34" aria-hidden="true" focusable="false"><path d="M3 22 C 14 6 30 4 46 14" fill="none" stroke="#2B2A27" stroke-width="2.4" stroke-linecap="round"/><path d="M37 8 L47 14 L39 23" fill="none" stroke="#2B2A27" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
             <div class="ui-card lp-step"><span class="pf-label">Friday night</span><h3>Lock in the day</h3><p class="muted">The best day rises to the top. Lock it in, everyone adds it to their calendar, and the menu fills itself.</p></div>
           </div>
         </div>
@@ -82,7 +307,8 @@
       <section class="lp-section">
         <div class="ui-wrap">
           <div class="lp-two">
-            <div class="ui-card lp-aud">
+            <div class="ui-card lp-aud lpc-sk">
+              <span class="lpc-tape lpc-y" aria-hidden="true"></span>
               <h3>For the host: you make the page</h3>
               <ul>
                 <li><i class="ic ic-check"></i><span>A party page with your picture, your note, your address</span></li>
@@ -111,7 +337,7 @@
 
       <section class="lp-section">
         <div class="ui-wrap">
-          <div class="lp-head"><h2>Everything for a full table</h2></div>
+          <div class="lp-head"><h2>Six things on every party page</h2><span class="lpc-aside">pinned up like notes on the fridge</span></div>
           <div class="lp-feats">
             <div class="lp-feat"><span class="no">No. 1F</span><h3><i class="ic ic-calendar"></i>Best day wins</h3><p>Everyone ticks the slots that suit them. The one most people can make gets a "best bet" sticker.</p></div>
             <div class="lp-feat"><span class="no">No. 2F</span><h3><i class="ic ic-utensils"></i>A menu that adds up</h3><p>Sections with how many you need. Everyone sees what's covered and what's still wanted.</p></div>
@@ -126,14 +352,16 @@
 
       <section class="lp-section">
         <div class="ui-wrap">
-          <div class="lp-head"><h2>Questions &amp; answers</h2></div>
-          <div class="lp-faq">
-            <details><summary>Do my guests need an account?</summary><p>No. They open your link, type their name, and they're on the list. Their browser remembers them. Only the host needs an account (free), so every party has an owner.</p></details>
-            <details><summary>Can it really be last minute?</summary><p>That's the whole idea. Make the party on Friday morning, send the link at lunch, lock in Saturday dinner by the evening. Your friends see changes right away.</p></details>
-            <details><summary>Where does the weather come from?</summary><p>From Open-Meteo, a free weather service. Our server asks it for the forecast in the town the host typed, so your browser never contacts it, and the forecast is refreshed every hour.</p></details>
-            <details><summary>What if nobody is free?</summary><p>Edit the party and add more slots, or tick next weekend too. Answers people already gave are kept.</p></details>
-            <details><summary>Who can see my party?</summary><p>Anyone with the link. It's long and random, so nobody finds it by chance. Guests see first names, RSVPs, dishes and notes, never emails. You can close RSVPs, remove someone, or delete the party at any time.</p></details>
-            <details><summary>Is it free?</summary><p>Yes. No ads, no fees, nothing to install. It works in any browser, and you can add it to your phone's home screen.</p></details>
+          <div class="lp-faq-wrap">
+            <div class="lp-head"><h2>Questions about guests, weather and privacy</h2><span class="lpc-aside">the short answers, in pen</span></div>
+            <div class="lp-faq lpc-sk">
+              <details><summary>Do my guests need an account?</summary><p>No. They open your link, type their name, and they're on the list. Their browser remembers them. Only the host needs an account (free), so every party has an owner.</p></details>
+              <details><summary>Can it really be last minute?</summary><p>That's the whole idea. Make the party on Friday morning, send the link at lunch, lock in Saturday dinner by the evening. Your friends see changes right away.</p></details>
+              <details><summary>Where does the weather come from?</summary><p>From Open-Meteo, a free weather service. Our server asks it for the forecast in the town the host typed, so your browser never contacts it, and the forecast is refreshed every hour.</p></details>
+              <details><summary>What if nobody is free?</summary><p>Edit the party and add more slots, or tick next weekend too. Answers people already gave are kept.</p></details>
+              <details><summary>Who can see my party?</summary><p>Anyone with the link. It's long and random, so nobody finds it by chance. Guests see first names, RSVPs, dishes and notes, never emails. You can close RSVPs, remove someone, or delete the party at any time.</p></details>
+              <details><summary>Is it free?</summary><p>Yes. No ads, no fees, nothing to install. It works in any browser, and you can add it to your phone's home screen.</p></details>
+            </div>
           </div>
         </div>
       </section>
@@ -141,6 +369,12 @@
       <section class="lp-section">
         <div class="ui-wrap">
           <div class="lp-band">
+            <svg class="lpc-doodle" viewBox="0 0 110 90" aria-hidden="true" focusable="false">
+              <path d="M14 46 C 14 74 96 74 96 46 Z" fill="#FFFDF8" stroke="#2B2A27" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M8 46 L102 46" stroke="#2B2A27" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M38 36 C 32 28 44 22 38 12 M56 36 C 50 28 62 22 56 12 M74 36 C 68 28 80 22 74 12" fill="none" stroke="#4A5E4E" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M30 80 C 50 84 64 84 82 80" fill="none" stroke="#2B2A27" stroke-width="2" stroke-linecap="round"/>
+            </svg>
             <div><h2 anvil:dom-node="band_title">It's nearly Friday.</h2><p>Start the party page now and you'll have a plan by tonight.</p></div>
             <a class="ui-btn lg" href="#auth/signup" anvil:dom-node="band_link">Host a party, it's free</a>
           </div>
