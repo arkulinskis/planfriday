@@ -1,6 +1,6 @@
 ---
 name: planfriday
-description: Context, workflow and recipes for Plan Friday (folder planfriday-forms), the user's Anvil app built as native Anvil Forms (Python + HTML templates, a layout, custom components, RepeatingPanels). Sears-catalogue look. Load this before any feature request, bug fix, restyle, content change or deploy for this app.
+description: Context, workflow and recipes for Plan Friday (folder planfriday-forms), the user's Anvil app built as native Anvil Forms (Python + HTML templates, a layout, custom components, RepeatingPanels). Hand-drawn paper-and-pencil look. Load this before any feature request, bug fix, restyle, content change or deploy for this app.
 ---
 
 # Plan Friday: working on the app
@@ -23,7 +23,11 @@ calls what, so changes don't need a re-read of the code. Regenerate it after eve
   `data-models`, `server-code`, `client-modules`, `anvil-yaml` (APP_MAKER/ANVIL_NOTES.md, "Native Anvil Forms").
 - **README.md** lists every feature. Keep it up to date.
 
-**What the user wants:** "like a Sears catalogue": a 1960s mail-order catalogue. Aged paper `#f2e8d3`, surface `#fbf6ea`, ink `#1f1a14`, catalogue red `#c62a1f`, mustard `#e3a21a`, navy `#23416d` (dark mode: `#1a1611` with coral `#ff6a50`). Fonts: Alfa Slab One (headlines), Oswald (uppercase labels, buttons), Source Serif 4 (body), Yellowtail (script on stickers). Square corners (4px), 2px ink rules, hard offset shadows, halftone dot backgrounds, dotted price-line leaders, starburst stickers, rubber stamps, dashed coupons with scissors, item numbers ("No. 12F 4108"). Pictures are inline SVG line art in the three inks (PF.art). It must stay last-minute friendly: guests never need an account. Claude assumes details and builds; Claude deploys. Mobile-first: every page must fit 390px.
+**The look (since 2026-12-19, commit 06a9e44):** hand-drawn paper and pencil. Dot paper `#FAF4E8`, surface `#FFFDF8`, ink `#2B2A27`, marker yellow `#F2C94C`, sage `#6B8E72`, dark sage `#4A5E4E`, plus a dark set (tokens in app.css). Fonts: Caveat Brush (display), Caveat (script), Nunito (body); Alfa Slab One, Oswald, Source Serif 4 and Yellowtail are loaded for the printed table cards. Pencil lines and space separate sections, not boxes. Pictures are inline SVG line art (PF.art); the 3D table (pfnd-table3d.js) uses the same flat colours with ink outlines. It replaced the first 1960s mail-order catalogue look; don't go back to it. New classes: prefix `pfnd-`.
+
+**Privacy rules in the code (keep them):** diets and allergies carry a name only for the guest and the host; door code, parking and phone leave the server only for "yes" guests on the host's day (`Guests.arrival_view`, `Day.phase`) and are wiped after it; names others see never come from an email (`C.public_name`); never state that a dish is safe. `tools/testing/test_server.py` checks the raw answers.
+
+It must stay last-minute friendly: guests never need an account. Claude assumes details and builds; Claude deploys. Mobile-first: every page must fit 390px.
 
 ## Workflow for any change
 

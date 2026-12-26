@@ -2,7 +2,7 @@
 
 Plan Friday (planfriday.com) is for last-minute weekend dinner parties. On Friday, a host makes a party page and sends one link.
 Friends open it with no account, put their name down, tick which weekend slot suits them, say what they're bringing
-(soup, salad, dessert...) and leave notes. The host locks in the best day. It looks like a 1960s mail-order catalogue.
+(soup, salad, dessert...) and leave notes. The host locks in the best day. It looks hand-drawn: pencil dot paper, ink outlines, marker yellow and sage.
 Built on [Anvil](https://anvil.works).
 
 - **App repo:** github.com/arkulinskis/planfriday (branch `master`). Anvil pulls `master`.
@@ -11,8 +11,9 @@ Built on [Anvil](https://anvil.works).
 ## What it does
 
 **For everyone (no account):**
-- **Landing page** (`#`): the promise, how it works, a host column and a guest column, features, FAQ, links to a sample party.
-- **The Weekend Catalogue** (`#catalogue`): 13 ready-made party ideas (Soup Night Supper, Taco Saturday, Sunday Pancake Brunch,
+- **Landing page** (`#`): a 3D dinner table where every tap seats a friend with a dish, how it works, what the page does before,
+  during and after the evening, table cards, kits, FAQ, videos, a sample party.
+- **The Weekend Catalogue** (`#catalogue`): 15 ready-made party ideas (Soup Night Supper, Taco Saturday, Sunday Pancake Brunch,
   Dumpling Folding Party, Fondue & Fiasco...), each with an item number, a picture, serves / effort / style / best day and a
   suggested menu. Filters: cosy, brunch, hands-on, big crowd, outdoors. "Order this party" opens the party form filled in.
 - **The party link** (`/p/<token>`, since 2026-11-20): pasted into WhatsApp, iMessage, Slack or Messenger it shows the
@@ -77,6 +78,23 @@ Built on [Anvil](https://anvil.works).
 - Signed-in people who join a party are remembered by their account on any device. If they joined as a guest first, signing in
   keeps their place.
 
+**The whole evening** (New Dawn, December 2026):
+- **Allergies in one line:** a guest writes theirs for this party; the host reads it beside the menu with the dishes whose own words
+  name it ("check first", never "safe"). Other guests see a nameless count unless the guest shares it. Diets work the same way.
+- **Someone without a phone:** the host adds Grandma and answers for her; the list says "Added by the host".
+- **Cooking times** (`#kitchen/<id>`, `cooking.py`): works back from the time on the table, warns when one oven would need two
+  temperatures and moves dishes apart, every time movable, official food-safety lines with links, prints.
+- **How much to buy:** same page, for adults, children and people who don't drink alcohol, each number with its source or "our rule of thumb".
+- **Late and lost:** "running late" with a rough time, on the day only. Door code, parking and phone reach only people who said
+  yes, only on the host's day (the server checks; people who join that day wait for the host's OK) and are wiped afterwards.
+  The place itself can be hidden from anyone who hasn't said yes.
+- **The kitty** also adds receipts ("18.40 + 6.25"), shares drinks among adults who drink, and lets children pay full, half or nothing.
+- **Kits** (`#kit/<idea>`, `kits.py`): shopping list for your number of people, the evening's timing, music and a game for all 15 ideas.
+- **Table cards** (`#cards/<id>`, `TablePack.py`, `pfnd-pack.js`): menu, place names, dish labels, allergy cards in six styles, A4 and Letter.
+  Allergy cards and the Sketchbook menu are free; names, labels and five styles are the one-time unlock ($5, `lifetime_config.py`).
+- **Dinner book** (`#book`, `Memory.py`): private pages with who came, what was served, what ran out; each page ends on a date.
+- **Pass the ladle** (`Hosting.py`): one guest gets a one-time link (`#ladle/...`) with the plan, without anything about the old guests.
+
 **For admins** (`#admin`; your admin email (App Secret `admin_emails`) becomes an admin on first sign-in):
 - **Overview:** people, admins, new feedback, parties, names on guest lists.
 - **Feedback inbox:** New / Read / Done, private notes.
@@ -117,6 +135,7 @@ Native Anvil Forms (branch `forms`, Nov 2026): this folder *is* the Anvil app; p
 
 ```
 python tools/check.py                            # Anvil's validator, JS syntax, asset hashes, server tests -> ALL CHECKS PASSED
+python tools/testing/test_cooking.py             # the kitchen's sums and the kits
 python -I tools/ui_test.py                       # smoke test in the Anvil App Server (Docker): every page, signed out / member / admin
 python -I tools/ui_test.py --stop                # stop the local App Server
 ```
@@ -126,13 +145,13 @@ python -I tools/ui_test.py --stop                # stop the local App Server
 ```
 anvil.yaml      tables (db_schema), services, head_html (fonts, SEO, Prepsto, theme assets with ?v=)
 client_code/    startup.py, router.py (#addresses), state.py, auth.py, legal.py, pf.py (ideas, dates, slots, diets, weather words)
-                Layouts/Shell (masthead, footer, tab bar), Pages/ (Landing, Catalogue, Home, Plan, Party, Sheet, Auth, Profile, Admin),
+                Layouts/Shell (masthead, footer, tab bar), Pages/ (Landing, Catalogue, Kit, Home, Plan, Party, Kitchen, Cards, Book, Ladle, Sheet, Auth, Profile, Admin),
                 Items/ (RepeatingPanel rows), Components/ (Art, WxChip: the SVG pictures), Dialogs/ (Bring, LockDay, Rename, Spend)
 server_code/    common.py, Accounts.py, Feedback.py, Admin.py, DemoData.py, legal_server.py, seo_routes.py, SchemaCheck.py,
-                Parties.py (hosts), Guests.py (the party link + the kitty), Weather.py (Open-Meteo look-up + forecast cache),
+                Parties.py (hosts), Day.py (the party's day on the host's clock), Hosting.py, Memory.py, TablePack.py, Lifetime.py, Guests.py (the party link + the kitty), Weather.py (Open-Meteo look-up + forecast cache),
                 Preview.py (/p/<token>: the party's own link-preview card, then on to #p/<token>)
 theme/assets/   app.css (tokens + catalogue skin + pages + role layer), pf.js (party pictures, weather icons, clipboard, confetti),
                 app-kit.js, icons.css (generated), legal-kit.js, theme.css (spinner), icon.svg + PNGs,
-                covers/<cover>.png (the 13 1200x630 link-preview cards, made by tools/make_covers.py)
+                covers/<cover>.png (the 15 1200x630 link-preview cards, made by tools/make_covers.py)
 tools/          check.py, assets.py, build_icons.py, make_icons.py, make_covers.py, ui_test.py + ui/ (smoke.js, a11y.js, design.js), live/, testing/
 ```

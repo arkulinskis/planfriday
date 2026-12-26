@@ -162,7 +162,7 @@ RULE = "Our rule of thumb"
 
 def _weight(g, metric):
     if metric:
-        return "%d g" % (round(g / 50.0) * 50) if g < 1000 else "%s kg" % _short(g / 1000.0)
+        return "%d g" % (round(g / 50.0) * 50) if g < 975 else "%s kg" % _short(g / 1000.0)
     lb = g / 453.6
     return "%d oz" % max(1, round(g / 28.35)) if lb < 1 else "%s lb" % _short(lb)
 

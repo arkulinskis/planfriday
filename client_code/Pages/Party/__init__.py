@@ -250,7 +250,7 @@ class Party(PartyTemplate):
         n = st.get("allergies") or {}
         self.alg_part.visible = bool(rows or n)
         self.alg_panel.items = rows
-        names = ["%d %s allergy" % (c, pf.allergen(k).lower() if k != "other" else "other") if c == 1 else "%d %s allergies" % (c, pf.allergen(k).lower() if k != "other" else "other") for k, c in n.items()]
+        names = ["%d %s %s" % (c, pf.allergen_one(k), "allergy" if c == 1 else "allergies") for k, c in n.items()]
         d["alg_h"].textContent = "Allergies at this table" + (": " + ", ".join(names) if names and not V.get("is_host") else "")
         d["alg_src"].setAttribute("href", pf.ALLERGEN_SOURCE)
 
@@ -276,7 +276,12 @@ class Party(PartyTemplate):
             words = "%s %s" % (pf.day_name(sday, True), pf.clock(p.get("chosen_time") or pf.part_time(part)))
         else:
             words = ("Maybe " + pf.day_name(pf.slot(V["stats"]["best"])[0])) if V["stats"].get("best") else "Which day?"
-        js = json.dumps({"seats": seats, "day": words, "on": bool(p.get("chosen")), "empty": 0 if V.get("me") or p["status"] == "closed" or p.get("chosen") else min(1, left)})
+        first = {}
+        for x in V["dishes"]:
+            first.setdefault(x.get("guest_id"), x["id"])
+        shown = [g["id"] for g in V["guests"] if g["rsvp"] != "no"]
+        extras = [{"dish": x["name"], "cat": x["category"]} for x in V["dishes"] if x.get("guest_id") not in shown or first[x.get("guest_id")] != x["id"]]
+        js = json.dumps({"seats": seats, "extras": extras[:10], "day": words, "on": bool(p.get("chosen")), "empty": 0 if V.get("me") or p["status"] == "closed" or p.get("chosen") else min(1, left)})
         eng, node = getattr(window, "PFTable", None), self.dom_nodes["table3d"]
         self.dom_nodes["table_cap"].textContent = self.dom_nodes["table_cap"].textContent or "The table so far. Tap someone to see what they bring."
         if eng and fresh:

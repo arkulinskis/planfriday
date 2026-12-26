@@ -271,7 +271,7 @@ def guest_dict(g, p, mine, host=False, listed=False):
         own["allergy"] = allergy_of(g)
     if mine:
         own["wants_next"] = bool(m.get("wants_next"))
-    if host and Day.phase(p) == "day" and g["rsvp"] == "yes" and not _is_host_row(g, p) and joined_on_day(p, g):
+    if host and Day.phase(p) == "day" and g["rsvp"] == "yes" and not _is_host_row(g, p) and not m.get("by_host") and joined_on_day(p, g):
         own["ask_door"] = not m.get("door_ok")
     return {**own, "late": _late_of(g, p) if host or listed else None, "by_host": bool(m.get("by_host")),
             "id": g.get_id(), "name": g["name"], "rsvp": g["rsvp"], "plus": int(g["plus"] or 0),

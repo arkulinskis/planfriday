@@ -3,6 +3,7 @@
 
    PFTable.mount(el, json, onpick)  the party page. json = {"seats": [{"name", "dish", "cat", "allergy", "late", "me", "maybe"}],
                                     "day": "Sat 7 pm", "on": true, "empty": 2}; onpick(index) when someone is tapped
+   "extras": [{"dish", "cat"}] are the other dishes on the table.
    PFTable.update(el, json)         new data for the same stage: people and dishes move, arrive or leave
    PFTable.landing(root)            the first screen: [data-pfnd-stage], [data-pfnd-add], [data-pfnd-say], [data-pfnd-again].
                                     Every tap seats a friend who brings a dish; the sixth one gets the day stamped.
@@ -74,26 +75,26 @@
     /* table, cloth, legs, a soft drawn shadow on the floor */
     var RX = 2.35, RZ = 1.42, TOP = .86;
     var shade = new T.Mesh(new T.CircleGeometry(1, 48), new T.MeshBasicMaterial({ color: INK, transparent: true, opacity: dark ? .16 : .09 }));
-    shade.rotation.x = -Math.PI / 2; shade.scale.set(3.9, 2.7, 1); shade.position.y = -.24; world.add(shade);
+    shade.rotation.x = -Math.PI / 2; shade.scale.set(3.05, 2.1, 1); shade.position.y = -.24; world.add(shade);
     var top = cyl(1, 1, .1, WOOD, .02, 56); top.scale.set(RX + .1, 1, RZ + .1); top.position.y = TOP - .07; world.add(top);
     var cloth = cyl(1, 1, .05, CLOTH, .012, 56); cloth.scale.set(RX - .06, 1, RZ - .06); cloth.position.y = TOP; world.add(cloth);
     var stripe = new T.Mesh(new T.RingGeometry(.9, .93, 56), new T.MeshBasicMaterial({ color: RED })); stripe.rotation.x = -Math.PI / 2; stripe.scale.set(RX - .06, RZ - .06, 1); stripe.position.y = TOP + .032; world.add(stripe);
     [[-1.3, .6], [1.3, .6], [-1.3, -.6], [1.3, -.6]].forEach(function (q) { world.add(at(cyl(.07, .05, 1, WOOD, .025, 10), q[0], .28, q[1])); });
     /* candles */
     var flames = [];
-    [[-.34, .05], [.36, -.12]].forEach(function (q) {
+    [[-.3, -.28], [.32, -.34]].forEach(function (q) {
       world.add(at(cyl(.1, .12, .06, SAGE, .02), q[0], TOP + .06, q[1])); world.add(at(cyl(.045, .045, .36, new T.Color('#FFF6E0'), .02), q[0], TOP + .25, q[1]));
       var f = new T.Mesh(new T.SphereGeometry(.055, 12, 10), new T.MeshBasicMaterial({ color: '#F2A33A' })); f.scale.y = 1.9; f.position.set(q[0], TOP + .54, q[1]); world.add(f); flames.push(f);
     });
 
     /* the day, on a sheet of paper behind the table, and its stamp */
-    var sheet = new T.Group(); sheet.position.set(0, 2.72, -2.7); sheet.rotation.x = -.16; world.add(sheet);
+    var sheet = new T.Group(); sheet.position.set(0, 3.02, -2.7); sheet.rotation.x = -.16; world.add(sheet);
     var page = null, stamp = null, stampAt = 1;
     function day(text, on) {
       if (page) { sheet.remove(page); page.material.map.dispose(); page.material.dispose(); page.geometry.dispose(); }
       page = paper(2.9, .92, function (x, w, h) {
         edge(x, w, h, '#FFFDF8', '#2B2A27', 7); x.fillStyle = '#2B2A27'; x.textBaseline = 'middle';
-        x.textAlign = on ? 'left' : 'center'; fit(x, text, on ? w * .56 : w * .88, 112, '$px "Caveat Brush"'); x.fillText(text, on ? w * .07 : w / 2, h * .53);
+        x.textAlign = on ? 'left' : 'center'; fit(x, text, on ? w * .48 : w * .88, 112, '$px "Caveat Brush"'); x.fillText(text, on ? w * .06 : w / 2, h * .53);
       });
       sheet.add(page);
       if (on && !stamp) {
@@ -115,7 +116,7 @@
       var torso = ink(new T.CapsuleGeometry(.23, .36, 6, 18), shirt, .028); torso.position.y = .82; body.add(torso);
       var head = new T.Group(); head.position.y = 1.42; body.add(head);
       head.add(ball(.235, new T.Color(SKIN[(h >> 3) % SKIN.length])));
-      var hairC = new T.Color(HAIR[(h >> 6) % HAIR.length]), hair = ink(new T.SphereGeometry(.25, 20, 12, 0, 7, 0, 1.45), hairC, .022); hair.rotation.x = -.42; hair.position.y = .02; head.add(hair);
+      var hairC = new T.Color(seat.hair || HAIR[(h >> 6) % HAIR.length]), hair = ink(new T.SphereGeometry(.25, 20, 12, 0, 7, 0, 1.45), hairC, .022); hair.rotation.x = -.42; hair.position.y = .02; head.add(hair);
       if ((h >> 9) % 3 === 0) head.add(at(ball(.1, hairC, .02), 0, .29, -.08)); else if ((h >> 9) % 3 === 1) { head.add(at(ball(.1, hairC, .02), -.22, -.06, -.1)); head.add(at(ball(.1, hairC, .02), .22, -.06, -.1)); }
       var dot = new T.MeshBasicMaterial({ color: '#2B2A27' }), eye = new T.SphereGeometry(.026, 8, 8);
       [-.085, .085].forEach(function (x) { head.add(at(new T.Mesh(eye, dot), x, .02, .232)); });
@@ -131,14 +132,14 @@
       return g;
     }
     function card(seat) {
-      var name = seat.empty ? '+ You?' : seat.name, w = .84, m = paper(w, .32, function (x, cw, ch) {
+      var name = seat.empty ? (st.data.plus || '+ You?') : seat.name, w = .92, m = paper(w, .36, function (x, cw, ch) {
         edge(x, cw, ch, seat.me || seat.empty ? '#FBEFC4' : '#FFFDF8', '#2B2A27', 7); x.fillStyle = '#2B2A27'; x.textAlign = 'center'; x.textBaseline = 'middle';
-        fit(x, name, cw * .84, 62, '$px "Caveat Brush"'); x.fillText(name, cw / 2, ch * .54);
+        fit(x, name, cw * .84, 74, '$px "Caveat Brush"'); x.fillText(name, cw / 2, ch * .54);
       });
       return m;
     }
     function flag(text, colour, fill) {
-      return paper(.86, .27, function (x, w, h) { edge(x, w, h, fill, colour, 8); x.fillStyle = colour; x.textAlign = 'center'; x.textBaseline = 'middle'; fit(x, text, w * .86, 44, '700 $px Caveat'); x.fillText(text, w / 2, h * .53); });
+      return paper(.95, .3, function (x, w, h) { edge(x, w, h, fill, colour, 8); x.fillStyle = colour; x.textAlign = 'center'; x.textBaseline = 'middle'; fit(x, text, w * .86, 58, '700 $px Caveat'); x.fillText(text, w / 2, h * .53); });
     }
     function food(seat) {
       var k = kind(seat.dish, seat.cat), g = new T.Group(), h = hash(seat.dish || ''), hot = [RED, YEL, new T.Color('#C9825A'), SAGE][h % 4];
@@ -168,18 +169,27 @@
         f.seat = w; f.g.userData.seat = w.i;
       });
       folks.sort(function (a, b) { return want.findIndex(function (w) { return w.key === a.key; }) - want.findIndex(function (w) { return w.key === b.key; }); });
-      var n = folks.length, span = Math.min(Math.PI * 1.9, .56 * n + (n > 8 ? 0 : .15)), di = 0, dn = folks.filter(function (f) { return f.d; }).length;
+      var n = folks.length, span = Math.min(Math.PI * 1.9, .56 * n + (n > 8 ? 0 : .15)), di = 0, own = folks.filter(function (f) { return f.d; }).length, also = (data.extras || []).slice(0, Math.max(0, 10 - own)), dn = own + also.length;
+      extras(also);
+      function spot(i) { var t = i / Math.max(1, dn) * Math.PI * 2 + .5, r = dn > 1 ? 1 : 0; return [Math.cos(t) * 1.12 * r, Math.sin(t) * .5 * r + .3]; }
+      more.forEach(function (g, i) { var q = spot(own + i); g.position.set(q[0], TOP + .03, q[1]); g.scale.setScalar(1.12); });
       folks.forEach(function (f, i) {
         /* fill the far side first, then round the ends; the near side only when the table is full */
         var order = i % 2 ? (i + 1) / 2 : -i / 2, a = -Math.PI / 2 + order * (n > 1 ? span / n : 0);
         var cx = Math.cos(a), cz = Math.sin(a);
         f.to = { x: cx * (RX + .5), z: cz * (RZ + .52), ry: Math.atan2(-cx * (RX + .5) * .8, -cz * (RZ + .5)), px: cx * (RX - .42), pz: cz * (RZ - .33), near: cz > .3 };
-        if (f.d) { var t = di / Math.max(1, dn) * Math.PI * 2 + .5, r = dn > 1 ? 1 : 0; f.to.dx = Math.cos(t) * .98 * r; f.to.dz = Math.sin(t) * .4 * r + .06; di++; }
+        if (f.d) { var sp = spot(di++); f.to.dx = sp[0]; f.to.dz = sp[1]; }
         if (f.isNew) { f.cur = Object.assign({}, f.to); f.isNew = false; }
         if (f.d && f.cur.dx === undefined) { f.cur.dx = f.to.dx; f.cur.dz = f.to.dz; }
         if (still) f.cur = Object.assign({}, f.to);
       });
       day(data.day || 'Which day?', !!data.on);
+    }
+    /* what else is on the menu: second dishes, and dishes nobody at the table owns */
+    var more = [], moreKey = '';
+    function extras(list) {
+      var k = JSON.stringify(list); if (k === moreKey) return;
+      moreKey = k; more.forEach(drop); more = list.map(function (s) { var g = food(s); world.add(g); return g; });
     }
     st.apply = set; set(st.data);
 
@@ -194,8 +204,8 @@
           f.g.position.set(c.x, (1 - k) * 1.6 - .02, c.z); f.g.rotation.y = c.ry; f.g.scale.setScalar(Math.max(.01, k));
           if (f.g.userData.head && !still) { f.g.userData.head.rotation.z = Math.sin(t * .9 + f.g.userData.wob) * .07; f.g.userData.head.rotation.y = Math.sin(t * .5 + f.g.userData.wob * 2) * .22; }
           f.p.position.set(c.px, TOP + .045, c.pz); f.p.scale.setScalar(Math.max(.01, k));
-          var away = to.near ? .3 : .34; f.c.position.set(c.px, TOP + .2, c.pz + (to.near ? -away : away * .8)); f.c.rotation.x = -.5; f.c.scale.setScalar(Math.max(.01, k));
-          if (f.a) { f.a.position.set(c.x, 2.06 - (to.near ? .1 : 0), c.z); f.a.rotation.x = -.3; f.a.scale.setScalar(Math.max(.01, k)); }
+          f.c.position.set(c.x, f.g.userData.head ? 2.02 : 1.5, c.z + .05); f.c.rotation.x = -.42; f.c.scale.setScalar(Math.max(.01, k));
+          if (f.a) { f.a.position.set(c.px, TOP + .17, c.pz + (to.near ? -.3 : .24)); f.a.rotation.x = -.55; f.a.scale.setScalar(Math.max(.01, k)); }
           if (f.d) { f.dx = Math.min(1, (f.dx || 0) + dt * 1.6); var q = still ? 1 : ease(Math.max(0, f.dx * 1.4 - .4)); f.d.position.set(c.dx, TOP + .03 + (1 - q) * .9, c.dz); f.d.scale.setScalar(Math.max(.01, q * 1.12)); }
         });
         var pots = folks.filter(function (f) { return f.d && f.d.userData.steam; });
@@ -204,7 +214,7 @@
         if (stamp) { stampAt = Math.min(1, stampAt + dt * 3.2); var z = 1 + Math.pow(1 - stampAt, 2) * 2.2; stamp.scale.setScalar(z); stamp.material.opacity = Math.min(1, stampAt * 1.6); }
       },
       pick: function (o) { while (o && o.userData.seat === undefined) o = o.parent; if (o && st.onpick) st.onpick(o.userData.seat); },
-      resize: function (w, h) { var a = w / h, cam = ctx.camera; cam.position.set(0, 5.4, 8.6).multiplyScalar(a < 1.5 ? Math.min(1.5, 1.5 / a) * .97 : .97); cam.lookAt(0, .82, -.35); }
+      resize: function (w, h) { var a = w / h, cam = ctx.camera; cam.position.set(0, 4.5, 7.9).multiplyScalar(a < 1.42 ? Math.min(1.5, 1.42 / a) * .94 : .94); cam.lookAt(0, 1.18, -.4); }
     };
   }
 
@@ -222,9 +232,9 @@
   /* ------------------------------------------------------------------ the first screen */
   var CAST = [
     { name: 'Priya', dish: 'Red lentil soup', cat: 'Soup', say: 'Priya brings a red lentil soup.' },
-    { name: 'Lou', dish: 'Apple crumble', cat: 'Dessert', allergy: 'no nuts', say: 'Lou brings an apple crumble. No nuts for Lou: the card goes by the right plate, and only you see the name.' },
+    { name: 'Lou', hair: '#6B4226', dish: 'Apple crumble', cat: 'Dessert', allergy: 'no nuts', say: 'Lou brings an apple crumble. No nuts for Lou: the card goes by the right plate, and only you see the name.' },
     { name: 'Kofi', dish: 'Hot spiced cider', cat: 'Drinks', say: 'Kofi has the hot spiced cider.' },
-    { name: 'Grandma', dish: 'Rye bread', cat: 'Bread', say: 'Grandma has no phone, so you answer for her. She brings bread, obviously.' },
+    { name: 'Grandma', hair: '#D9D2C3', dish: 'Rye bread', cat: 'Bread', say: 'Grandma has no phone, so you answer for her. She brings bread, obviously.' },
     { name: 'Sam', dish: 'Bitter leaf salad', cat: 'Salad', late: 20, say: 'Sam brings the salad and is running 20 minutes late. One tap told you.' },
     { name: 'Jonah', dish: 'Lemon tart', cat: 'Dessert', say: "Jonah brings a lemon tart. That's everyone: Saturday, 7 pm. It's on!" }];
   function landing(root) {
@@ -232,7 +242,7 @@
     var n = 0;
     function data() {
       var seats = [{ name: 'You', dish: 'Tomato soup', cat: 'Soup', me: true }].concat(CAST.slice(0, n)), on = n >= CAST.length;
-      return JSON.stringify({ seats: seats, day: on ? 'Sat 7 pm' : n ? 'Sat: ' + (n + 1) + ' are free' : 'Friday? Saturday?', on: on, empty: on ? 0 : 1 });
+      return JSON.stringify({ seats: seats, day: on ? 'Sat 7 pm' : n ? 'Saturday: ' + (n + 1) + ' free' : 'Friday? Saturday?', on: on, empty: on ? 0 : 1, plus: '+ a friend' });
     }
     function seat() {
       if (n >= CAST.length) return;

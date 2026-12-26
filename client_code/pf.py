@@ -253,6 +253,12 @@ def allergen(k):
     return dict(ALLERGENS).get(k, "Something else")
 
 
+def allergen_one(k):
+    """'tree nut' in "1 tree nut allergy"."""
+    return {"nuts": "tree nut", "peanuts": "peanut", "eggs": "egg", "sulphites": "sulphite", "molluscs": "mollusc",
+            "shellfish": "crustacean", "other": "other"}.get(k, allergen(k).lower())
+
+
 def allergy_words(a):
     """'Milk, eggs. Even traces' from {items, text}."""
     names = ", ".join(allergen(k) for k in a.get("items") or [])
