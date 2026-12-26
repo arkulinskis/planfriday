@@ -13,7 +13,7 @@ class KittyRow(KittyRowTemplate):
         it = self.item
         paid = it.get("kind") == "paid"
         self.row.classes["paid"] = paid
-        self.dom_nodes["what"].textContent = ("Paid back: %s → %s" % (it["by"], it["to"])) if paid else it["what"]
+        self.dom_nodes["what"].textContent = ("Paid back: %s → %s" % (it["by"], it["to"])) if paid else it["what"] + (" (drinks only)" if it.get("who") == "drinks" else "")
         self.dom_nodes["by"].textContent = it["amount"] if paid else "%s · %s" % (it["by"], it["amount"])
         self.x_button.visible = bool(it.get("can_remove"))
         state.set_control_attr(self.x_button, "aria-label", ("Undo the payment from %s" % it["by"]) if paid

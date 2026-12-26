@@ -35,6 +35,12 @@ class Party(PartyTemplate):
         self.diets_panel.add_event_handler("x-pick", self._diet)
         self.kitty_panel.add_event_handler("x-delkitty", self._delkitty)
         self.transfers_panel.add_event_handler("x-paid", self._paid)
+        self.groups_panel.add_event_handler("x-editguest", self._edit_guest)
+        self.late_panel.add_event_handler("x-pick", self._late)
+        self.asks_panel.add_event_handler("x-pick", self._let_in)
+        self.kid_panel.add_event_handler("x-pick", self._kid_share)
+        self._table_json = ""
+        self._pick_fn = anvil.js.report_exceptions(self._seat_tapped)
         self._nudge_auto, self._nudge_mode, self._nudge_open = "", "", False
         state.set_control_attr(self.nudge_box, "aria-label", "Your message to the group")
         state.set_control_attr(self.link_box, "readonly", "")
@@ -44,6 +50,9 @@ class Party(PartyTemplate):
         state.set_control_attr(self.note_box, "maxlength", 600)
         self._tick_fn = anvil.js.report_exceptions(self._tick)
         self._load(False)
+        if self.V.get("is_host") and self.V.get("clock") is False and not self.V["party"].get("demo"):
+            day = pf.slot(self.V["party"]["slots"][0])[0] if self.V["party"].get("slots") else None
+            state.call_quiet("host_clock", self.V["party"]["id"], pf.clock_off(day))   # "on the day" means the host's day
         if self.V and self.V.get("is_host") and pf.get("justMade") == self.token:
             pf.put("justMade", None)
             pf.confetti()
@@ -93,6 +102,7 @@ class Party(PartyTemplate):
     def form_show(self, **event_args):
         if self._timer is None:
             self._timer = window.setInterval(self._tick_fn, 30000)
+        self._table3d(fresh=True)
         if getattr(self, "_just_made", False):
             self._just_made = False
             node = state.control(self.link_box)
@@ -121,6 +131,9 @@ class Party(PartyTemplate):
         self.copy_sample_button.visible = signed_in
         self.sample_signup.visible = not signed_in
         self._hero(p, st, past)
+        self._answers(p, st, me)
+        self._today(p, me)
+        self._ladle_bar()
         self._share(p)
         self._nudge()
         self._slip(p, me)
@@ -130,40 +143,155 @@ class Party(PartyTemplate):
         self._book(me)
         self._guests(p, st)
         self._table(st)
+        self._allergies(st)
+        self._table3d()
 
     def _hero(self, p, st, past):
         d = self.dom_nodes
         self.hero_art.cover = p["cover"]
-        self.hero_cover.classes["red"] = bool(p.get("chosen"))
         stamp = "RSVPs closed" if p["status"] == "closed" else "Been & gone" if past else ""
         self.hero_stamp.visible = bool(stamp)
         self.hero_stamp.classes["navy"] = p["status"] != "closed"
         d["stamp_text"].textContent = stamp
-        d["hero_no"].textContent = "Catalogue %s · %s" % (p.get("catalog_no") or "", pf.STYLE_NAMES.get(p["style"], "Potluck"))
+        d["hero_no"].textContent = pf.STYLE_NAMES.get(p["style"], "Potluck") + (", outdoors" if p.get("outdoors") else "")
         d["hero_title"].textContent = p["title"]
         d["meta_host"].textContent = "Hosted by " + (p.get("host_name") or "")
-        self.meta_loc_part.visible = bool(p.get("location"))
-        d["meta_loc"].textContent = p.get("location") or ""
-        d["meta_seats"].textContent = state.plural(st["heads"], "seat") + " taken" + (" of %d" % p["cap"] if p.get("cap") else "")
-        self.meta_out.visible = bool(p.get("outdoors"))
         self.blurb.text, self.blurb.visible = p.get("blurb") or "", bool(p.get("blurb"))
         money = p.get("money")
         self.chip_part.visible = bool(money)
         if money:  # on the invitation itself, before anyone RSVPs (money talk belongs here, never after dinner)
             d["chip_amt"].textContent = pf.cash(money["amount"], money.get("currency"))
-            d["chip_for"].textContent = money.get("note") or ""
+            d["chip_for"].textContent = (", " + money["note"]) if money.get("note") else ""
         host = self.V.get("is_host")
-        self.when_on.visible = bool(p.get("chosen"))
-        self.when_tbd.visible = not p.get("chosen")
-        if p.get("chosen"):
-            d["when_text"].textContent = pf.when_text(p)
-            d["gcal_link"].setAttribute("href", pf.google_cal(p))
-        else:
-            d["tbd_label"].textContent = "Day to be decided · " + state.plural(len(p["slots"]), "option")
-            d["tbd_text"].textContent = ("Leading: %s, %s" % (pf.slot_label(st["best"]), pf.short_date(pf.slot(st["best"])[0]))) if st.get("best") else "Waiting for answers"
-            self.lock_best_button.visible = bool(host and st.get("best") and not p.get("demo"))
         self._weather(p, st)
         self.again_note.visible = bool(host and past and not p.get("demo"))
+
+    def _answers(self, p, st, me):
+        """The four questions a guest opens the link with: when, where, who, what do I bring."""
+        V, d = self.V, self.dom_nodes
+        host, demo = V.get("is_host"), p.get("demo")
+        self.when_on.visible = bool(p.get("chosen"))
+        if p.get("chosen"):
+            day, part = pf.slot(p["chosen"])
+            d["a_when"].textContent = "%s, %s" % (pf.day_name(day), pf.time_label(p.get("chosen_time") or pf.part_time(part)))
+            d["a_when2"].textContent = "%s, %s. It's on!" % (pf.short_date(day), pf.part_label(part).lower())
+            d["gcal_link"].setAttribute("href", pf.google_cal(p))
+        else:
+            best = st.get("best")
+            d["a_when"].textContent = "Not decided yet"
+            d["a_when2"].textContent = state.plural(len(p["slots"]), "option") + (". Best so far: %s, %s" % (pf.slot_words(best), pf.short_date(pf.slot(best)[0])) if best else ". Waiting for answers")
+        self.lock_best_button.visible = bool(host and st.get("best") and not demo)
+        self.tick_button.visible = not demo and not p.get("chosen") and not host
+        self.when_tbd.visible = not p.get("chosen") and (self.lock_best_button.visible or self.tick_button.visible)
+        a = V.get("arrival")
+        if p.get("place_hidden"):
+            d["a_where"].textContent, d["a_where2"].textContent = "Shown when you say yes", ""
+        else:
+            d["a_where"].textContent = p.get("location") or "Ask " + pf.host_first(p)
+            d["a_where2"].textContent = ("Only people who said yes see this" if p.get("hide_addr") else "") if host else \
+                "Door code and parking show here on the day" if a and not a.get("open") and a.get("why") == "day" else ""
+        yes, maybe = [g["name"] for g in V["guests"] if g["rsvp"] == "yes"], [g["name"] for g in V["guests"] if g["rsvp"] == "maybe"]
+        d["a_who"].textContent = "%d coming" % st["heads"] + (" of %d seats" % p["cap"] if p.get("cap") else "")
+        d["a_who2"].textContent = pf.names_text(yes) + (". Maybe: " + pf.names_text(maybe) if maybe else "")
+        mine = [x["name"] for x in V["dishes"] if me and x.get("guest_id") == me["id"]]
+        wanted = pf.nudge_lists(V)["wanted"]
+        d["a_bring"].textContent = pf.names_text(mine) if mine else "Nothing yet" if me else "Your choice"
+        d["a_bring2"].textContent = "On the menu. Thank you!" if mine else ("Still wanted: " + pf.names_text(wanted)) if wanted else "The menu is covered, so just bring yourself"
+        self.dish_part.visible = not demo and not mine and not (me and me["rsvp"] == "no")
+
+    def _today(self, p, me):
+        """The day itself: door code and parking for people who said yes (the server decides), one tap for "running late"
+        and, for the host, who joined today and still waits for the code."""
+        V, d = self.V, self.dom_nodes
+        host, a, day = V.get("is_host"), V.get("arrival") or {}, V.get("phase") == "day" and not p.get("demo")
+        on_list = bool(me) and me["rsvp"] == "yes"
+        self.today_part.visible = bool(day and (on_list or host))
+        if not self.today_part.visible:
+            return
+        d["today_h"].textContent = "It's today"
+        got = {k: (a.get(k) or "") if a.get("open") else "" for k in ("door", "parking", "phone")}
+        self.door_part.visible = any(got.values())
+        for k, row in (("door", "door"), ("parking", "park"), ("phone", "phone")):
+            d[row + "_row"].hidden = not got[k]
+            d[row].textContent = got[k]
+        d["phone"].setAttribute("href", "tel:" + "".join(c for c in got["phone"] if c in "+0123456789"))
+        late = [g for g in V["guests"] if g.get("late")]
+        notes = ["Running late: " + ", ".join("%s, about %d min" % (g["name"], g["late"]) for g in late) + "."] if late else []
+        if a.get("why") == "ask":
+            notes.append("You joined today, so ask %s to show you the door code." % pf.host_first(p))
+        if host and any(got.values()):
+            notes.append("Everyone who said yes sees this today. It's deleted tomorrow.")
+        d["today_note"].textContent = " ".join(notes)
+        d["today_note"].hidden = not notes
+        self.late_part.visible = on_list and not host
+        mine = (me or {}).get("late")
+        d["late_q"].textContent = "They know: about %d minutes late." % mine if mine else "Running late? One tap tells everyone."
+        self.late_panel.items = [{"key": n, "text": "%d min" % n, "label": "I'm about %d minutes late" % n, "role": ["pt-tog"], "on": mine == n} for n in (10, 20, 30, 45, 60)] + \
+            ([{"key": 0, "text": "On time after all", "role": ["pt-tog"]}] if mine else [])
+        asks = [g for g in V["guests"] if g.get("ask_door")] if any(got.values()) else []
+        self.asks_part.visible = bool(asks)
+        self.asks_panel.items = [{"key": g["id"], "text": "Show it to " + g["name"], "role": ["btn", "btn-sm", "ic-check"]} for g in asks]
+
+    def _ladle_bar(self):
+        l, d, p = self.V.get("ladle") or {}, self.dom_nodes, self.V["party"]
+        self.ladle_part.visible = bool(l.get("mine") or l.get("next"))
+        if l.get("mine"):
+            d["ladle_t"].textContent = "%s passed you the ladle: your turn to host. The plan is ready, without the old guest list." % pf.host_first(p)
+            d["ladle_a"].textContent = "See the plan"
+            d["ladle_a"].setAttribute("href", router.href("ladle", p["token"]))
+        elif l.get("next"):
+            d["ladle_t"].textContent = "%s has the ladle now. The next one: %s." % (l["next"]["host_name"], l["next"]["title"])
+            d["ladle_a"].textContent = "Open the next party"
+            d["ladle_a"].setAttribute("href", router.href("p", l["next"]["token"]))
+
+    def _allergies(self, st):
+        """Beside the menu: every line for the host, your own, and the ones people chose to share. Others: a count."""
+        rows, d, V = self.V.get("allergies") or [], self.dom_nodes, self.V
+        n = st.get("allergies") or {}
+        self.alg_part.visible = bool(rows or n)
+        self.alg_panel.items = rows
+        names = ["%d %s allergy" % (c, pf.allergen(k).lower() if k != "other" else "other") if c == 1 else "%d %s allergies" % (c, pf.allergen(k).lower() if k != "other" else "other") for k, c in n.items()]
+        d["alg_h"].textContent = "Allergies at this table" + (": " + ", ".join(names) if names and not V.get("is_host") else "")
+        d["alg_src"].setAttribute("href", pf.ALLERGEN_SOURCE)
+
+    # ---------------------------------------------------------------- the table in 3D (theme/assets/pfnd-table3d.js)
+    def _table3d(self, fresh=False):
+        """The real guests around the table with their dishes. The same facts are in words on the page, so without WebGL
+        nothing is missing: the party's picture stays."""
+        if not self.V:
+            return
+        V, p = self.V, self.V["party"]
+        alg = {a["id"]: a for a in V.get("allergies") or []}
+        seats: list = []
+        for g in [g for g in V["guests"] if g["rsvp"] != "no"]:
+            a = alg.get(g["id"])
+            dish = [x for x in V["dishes"] if x.get("guest_id") == g["id"]]
+            seats.append({"id": g["id"], "name": g["name"].split(" ")[0][:12], "dish": dish[0]["name"] if dish else "", "cat": dish[0]["category"] if dish else "",
+                          "me": bool(g.get("mine")), "maybe": g["rsvp"] == "maybe", "late": g.get("late") or 0,
+                          "allergy": ("no " + pf.allergen(a["items"][0]).lower() if a["items"] else "allergy") if a else ""})
+        self._seats: list = seats
+        left = max(0, p["cap"] - V["stats"]["heads"]) if p.get("cap") else 1
+        if p.get("chosen"):
+            sday, part = pf.slot(p["chosen"])
+            words = "%s %s" % (pf.day_name(sday, True), pf.clock(p.get("chosen_time") or pf.part_time(part)))
+        else:
+            words = ("Maybe " + pf.day_name(pf.slot(V["stats"]["best"])[0])) if V["stats"].get("best") else "Which day?"
+        js = json.dumps({"seats": seats, "day": words, "on": bool(p.get("chosen")), "empty": 0 if V.get("me") or p["status"] == "closed" or p.get("chosen") else min(1, left)})
+        eng, node = getattr(window, "PFTable", None), self.dom_nodes["table3d"]
+        self.dom_nodes["table_cap"].textContent = self.dom_nodes["table_cap"].textContent or "The table so far. Tap someone to see what they bring."
+        if eng and fresh:
+            eng.mount(node, js, self._pick_fn)
+        elif eng and js != self._table_json:
+            eng.update(node, js)
+        self._table_json = js
+
+    def _seat_tapped(self, i):
+        i = int(i)
+        if i < 0:
+            self._need_name()
+            return
+        s = self._seats[i]
+        self.dom_nodes["table_cap"].textContent = "%s%s %s" % (s["name"], " (maybe)" if s["maybe"] else "", ("brings %s" % s["dish"]) if s["dish"] else "hasn't picked a dish yet")
 
     def _weather(self, p, st):
         """The weather check: for the locked-in day, else the leading one, else the first slot with a forecast."""
@@ -213,6 +341,10 @@ class Party(PartyTemplate):
             d[sms].setAttribute("href", "sms:?&body=" + str(enc(text)))
             d[wa].setAttribute("href", "https://wa.me/?text=" + str(enc(text)))
             d[mail].setAttribute("href", "mailto:?subject=" + str(enc("Invitation: " + p["title"])) + "&body=" + str(enc(text)))
+        d["kitchen_link"].setAttribute("href", router.href("kitchen", p["id"]))
+        d["cards_link"].setAttribute("href", router.href("cards", p["id"]))
+        d["kit_link"].setAttribute("href", router.href("kit", p.get("theme") or ""))
+        d["kit_link"].hidden = not p.get("theme")
         for k in ("sheet_link", "sheet2_link"):
             d[k].setAttribute("href", router.href("sheet", p["token"]))
         self.share_button.visible = self.share2_button.visible = pf.can_share()
@@ -223,7 +355,17 @@ class Party(PartyTemplate):
         self.status_badge.visible = not demo
         self.status_badge.text = "RSVPs closed" if closed else "Taking RSVPs"
         self.status_badge.role = ["badge", "badge-bad" if closed else "badge-good"]
-        self.edit_link.visible = not demo
+        self.edit_link.visible = self.addguest_button.visible = not demo
+        over = self.V.get("phase") in ("day", "after")
+        self.arrival_button.visible = not demo and self.V.get("phase") != "after"
+        a = self.V.get("arrival") or {}
+        self.arrival_button.text = "Change door code and parking" if a.get("door") or a.get("parking") or a.get("phone") else "Door code and parking"
+        l = self.V.get("ladle") or {}
+        self.ladle_button.visible = not demo and over
+        self.ladle_button.text = "%s has the ladle" % l["name"] + ("" if l.get("used") else ". Pass it on?") if l.get("name") else "Pass the ladle: who hosts next?"
+        self.ladle_button.enabled = not l.get("used")
+        d["book_link"].hidden = demo or not over
+        d["book_link"].setAttribute("href", router.href("book", p["id"]))
         state.set_attr(self.edit_link, "href", router.href("edit", p["id"]))
         self.lock_button.visible = not demo and not p.get("chosen")
         self.unlock_button.visible = not demo and bool(p.get("chosen"))
@@ -265,7 +407,22 @@ class Party(PartyTemplate):
         self.plus_less.enabled = self.plus_more.enabled = not closed
         state.set_control_attr(self.plus_less, "aria-label", "Fewer extra people")
         state.set_control_attr(self.plus_more, "aria-label", "More extra people")
+        for part, k, top in ((self.kids_part, "kids", me["plus"]), (self.dry_part, "dry", 1 + me["plus"] - (me.get("kids") or 0))):
+            n = me.get(k) or 0
+            part.visible = k != "kids" or me["plus"] > 0
+            less, lab, more = getattr(self, k + "_less"), getattr(self, k + "_n"), getattr(self, k + "_more")
+            lab.text, less.enabled, more.enabled = str(n), n > 0, n < top
+            state.set_control_attr(less, "aria-label", "Fewer " + ("children" if k == "kids" else "people not drinking alcohol"))
+            state.set_control_attr(more, "aria-label", "More " + ("children" if k == "kids" else "people not drinking alcohol"))
         self.diets_panel.items = [{"key": k, "text": n, "role": ["pt-tog"], "on": k in me["diet"]} for k, n in pf.DIETS]
+        alg = me.get("allergy")
+        self.dom_nodes["my_alg"].textContent = ("Your allergies: " + pf.allergy_words(alg) + (" (shown with your name)" if alg["share"] else " (only the host sees your name)")) if alg else \
+            "Allergic to something? One line, and the host sees it beside the menu."
+        self.allergy_button.text = "Change it" if alg else "Add an allergy"
+        self.next_button.text = "You offered to host next. Take it back" if me.get("wants_next") else "I could host the next one"
+        self.next_button.visible = not me.get("is_host")
+        self.dom_nodes["book_note"].textContent = "" if me.get("is_host") else \
+            "%s may keep a private dinner book: first names and dishes, never allergies. Taking yourself off this list takes you out of the book too." % pf.host_first(p)
         self.closed_note.visible = closed
         self.forget_part.visible = not me.get("is_host")
 
@@ -351,15 +508,25 @@ class Party(PartyTemplate):
         self.kitty_empty.visible = not rows
         self.kitty_sum.visible = bool(spent)
         if spent:
-            if K["heads"]:
-                d["kitty_big"].textContent = "Total %s ÷ %s = %s each" % (
-                    pf.cents_cash(K["total"], cur), state.plural(K["heads"], "person", "people"),
-                    pf.cash(K["total"] / 100.0 / K["heads"], cur))
-                d["kitty_small"].textContent = "Everyone who said yes pays a share. Extra people count in their guest's share."
-            else:
+            if not K["heads"]:
                 d["kitty_big"].textContent = "Total " + pf.cents_cash(K["total"], cur)
                 d["kitty_small"].textContent = "Nobody has said yes yet, so there's nobody to split it with."
-        self.kitty_panel.items = [{"id": r["id"], "kind": r["kind"], "what": r["what"], "by": r["by"], "to": r["to"],
+            elif K.get("uneven"):
+                d["kitty_big"].textContent = "Total %s for %s" % (pf.cents_cash(K["total"], cur), state.plural(K["heads"], "person", "people"))
+                d["kitty_small"].textContent = "Shared by who eats and who drinks: drinks lines go to adults who drink alcohol" + (
+                    {0.5: ", children count half.", 0: ", children pay nothing."}.get(K.get("kid_share"), ".") if K.get("kids") else ".")
+            else:
+                d["kitty_big"].textContent = "Total %s ÷ %s = %s each" % (
+                    pf.cents_cash(K["total"], cur), state.plural(K["heads"], "person", "people"), pf.cash(K["total"] / 100.0 / K["heads"], cur))
+                d["kitty_small"].textContent = "Everyone who said yes pays a share. Extra people count in their guest's share."
+        pay = [t for t in K["transfers"] if me and t["from_id"] == me["id"]]
+        get = [t for t in K["transfers"] if me and t["to_id"] == me["id"]]
+        d["kitty_me"].textContent = " and ".join("You pay %s %s" % (t["to"], pf.cents_cash(t["cents"], cur)) for t in pay) or \
+            ("You get back " + pf.cents_cash(sum(t["cents"] for t in get), cur) if get else "")
+        self.kid_part.visible = bool(host and not demo and K.get("kids") and spent)
+        self.kid_panel.items = [{"key": k, "text": t, "role": ["seg"], "on": K.get("kid_share") == k} for k, t in ((1, "Full share"), (0.5, "Half"), (0, "Nothing"))]
+        self.kitty_copy.visible = bool(spent and K["heads"])
+        self.kitty_panel.items = [{"id": r["id"], "kind": r["kind"], "what": r["what"], "by": r["by"], "to": r["to"], "who": r.get("who"),
                                    "amount": pf.cents_cash(r["cents"], cur), "can_remove": bool(r.get("can_remove")) and not demo}
                                   for r in rows]
         self.kitty_panel.visible = bool(rows)
@@ -390,8 +557,22 @@ class Party(PartyTemplate):
             return
         from ...Dialogs.Spend import Spend
         got = alert(Spend(party=self.V["party"]), buttons=[], role="app-dialog", dismissible=True)
-        if got and self._call("kitty_add", got["what"], got["amount"]):
+        if got and self._call("kitty_add", got["what"], got["amount"], got["who"]):
             state.toast("In the kitty. The split is updated.", "ok")
+
+    def _kid_share(self, key, **e):
+        self._host("host_kid_share", key)
+        state.refocus(self.kid_panel, key)
+
+    @handle("kitty_copy", "click")
+    def kitty_copy_click(self, **event_args):
+        """The settle-up as a message for the group chat: amounts and names already on this page, nothing else."""
+        K, p = self.V["kitty"], self.V["party"]
+        cur = pf.currency(p)
+        lines = ["%s: %s in the kitty." % (p["title"], pf.cents_cash(K["total"], cur))]
+        lines += ["%s pays %s %s" % (t["from"], t["to"], pf.cents_cash(t["cents"], cur)) for t in K["transfers"]] or ["Everyone's square."]
+        ok = pf.copy("\n".join(lines + [pf.party_url(p["token"])]))
+        state.toast("Copied. Paste it into your group chat!" if ok else "Your browser didn't let us copy.", "ok" if ok else "error")
 
     def _delkitty(self, id, paid=False, **e):
         title = "Undo this payment?" if paid else "Take it out of the kitty?"
@@ -507,6 +688,7 @@ class Party(PartyTemplate):
             groups.append({"label": "%s · %d" % (label, st["heads"] if k == "yes" else len(lst)),
                            "guests": [{"id": g["id"], "name": g["name"], "kind": "" if k == "yes" else "maybe", "mine": g.get("mine"),
                                        "plus": g.get("plus") or 0, "is_host": g.get("is_host"),
+                                       "late": g.get("late"), "by_host": g.get("by_host"), "edit": bool(host) and bool(g.get("by_host")),
                                        "diet": ", ".join(pf.diet_label(x) for x in g["diet"]),
                                        "kick": bool(host) and not g.get("is_host") and not demo} for g in lst]})
         self.groups_panel.items = groups
@@ -597,6 +779,57 @@ class Party(PartyTemplate):
     @handle("plus_more", "click")
     def plus_more_click(self, **event_args):
         self._plus(1)
+
+    def _more(self, k, n):
+        me = self.V.get("me")
+        if me:
+            self._call("guest_save", {k: max(0, (me.get(k) or 0) + n)})
+
+    @handle("kids_less", "click")
+    def kids_less_click(self, **event_args):
+        self._more("kids", -1)
+
+    @handle("kids_more", "click")
+    def kids_more_click(self, **event_args):
+        self._more("kids", 1)
+
+    @handle("dry_less", "click")
+    def dry_less_click(self, **event_args):
+        self._more("dry", -1)
+
+    @handle("dry_more", "click")
+    def dry_more_click(self, **event_args):
+        self._more("dry", 1)
+
+    @handle("allergy_button", "click")
+    def allergy_button_click(self, **event_args):
+        from ...Dialogs.GuestAnswers import GuestAnswers
+        got = alert(GuestAnswers(guest=self.V["me"], host=pf.host_first(self.V["party"])), buttons=[], role="app-dialog", dismissible=True)
+        if got and self._call("guest_save", got):
+            state.toast("Written down. Thank you for telling us." if got["allergy"] else "Removed.", "ok")
+
+    @handle("next_button", "click")
+    def next_button_click(self, **event_args):
+        on = not self.V["me"].get("wants_next")
+        if self._call("guest_next", on):
+            state.toast("Lovely. The host sees that you offered." if on else "Taken back.", "ok")
+
+    def _late(self, key, **e):
+        if self._call("guest_late", key):
+            state.toast("Everyone on the list knows. Travel safely." if key else "On time after all. See you there!", "ok")
+
+    @handle("tick_button", "click")
+    def tick_button_click(self, **event_args):
+        if not self.V.get("me"):
+            self._need_name()
+        else:
+            self.dom_nodes["when_sec"].scrollIntoView({"behavior": "smooth", "block": "start"})
+
+    @handle("dish_button", "click")
+    def dish_button_click(self, **event_args):
+        menu = self.V["stats"]["menu"]
+        gaps = [c for c in self.V["party"]["categories"] if menu.get(c) and menu[c]["have"] < menu[c]["wanted"]]
+        self._bring(gaps[0] if gaps else "Something else")
 
     def _diet(self, key, **e):
         me = self.V.get("me")
@@ -696,6 +929,39 @@ class Party(PartyTemplate):
         self._draw()
 
     # ---------------------------------------------------------------- host tools
+    @handle("addguest_button", "click")
+    def addguest_button_click(self, **event_args):
+        self._guest_dialog(None)
+
+    def _edit_guest(self, id, **e):
+        self._guest_dialog([g for g in self.V["guests"] if g["id"] == id][0])
+
+    def _guest_dialog(self, guest):
+        from ...Dialogs.GuestAnswers import GuestAnswers
+        got = alert(GuestAnswers(guest=guest, full=True), buttons=[], role="app-dialog", dismissible=True)
+        if got and self._host("host_save_guest", guest["id"] if guest else None, got):
+            state.toast("%s is on the list, marked as added by you." % got["name"] if not guest else "Saved", "ok")
+
+    @handle("arrival_button", "click")
+    def arrival_button_click(self, **event_args):
+        from ...Dialogs.Arrival import Arrival
+        got = alert(Arrival(arrival=self.V.get("arrival")), buttons=[], role="app-dialog", dismissible=True)
+        if got is not None:
+            p = self.V["party"]
+            day = pf.slot(p.get("chosen") or p["slots"][0])[0] if p.get("chosen") or p["slots"] else None
+            if self._host("host_arrival", got, pf.clock_off(day)):
+                state.toast("Saved. Guests see it on the day." if any(got.values()) else "Cleared.", "ok")
+
+    def _let_in(self, key, **e):
+        if self._host("host_let_in", key):
+            state.toast("They can see the door code now.", "ok")
+
+    @handle("ladle_button", "click")
+    def ladle_button_click(self, **event_args):
+        from ...Dialogs.PassLadle import PassLadle
+        alert(PassLadle(view=self.V), buttons=[], role="app-dialog", dismissible=True)
+        self._load(True)
+
     def _lock(self, key):
         from ...Dialogs.LockDay import LockDay
         V = self.V

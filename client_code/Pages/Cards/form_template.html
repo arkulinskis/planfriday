@@ -1,0 +1,18 @@
+<anvil-form layout="Plan_Friday.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap pfnd-cards">
+      <a class="pfnd-back" href="#home" anvil:dom-node="back"><i class="ic ic-back"></i>Back to the party</a>
+      <h1>Table cards to print, cut and fold</h1>
+      <p class="pfnd-lead">A menu, a name at every plate, a label on every dish and a card for every allergy, all in one style.</p>
+      <div class="ui-row pfnd-steps">
+        <label class="ui-field"><span>Party</span><anvil-component type="DropDown" name="party_drop"></anvil-component></label><div class="ui-field"><span>Paper</span><div class="ui-seg" role="group" aria-label="Paper"><anvil-component type="RepeatingPanel" name="size_panel" prop:item_template="Plan_Friday.Items.PickBtn" prop:role='["contents"]'></anvil-component></div></div>
+      </div>
+      <div class="ui-field"><span>Style</span><div class="pfnd-styles" role="group" aria-label="Style"><anvil-component type="RepeatingPanel" name="style_panel" prop:item_template="Plan_Friday.Items.PickBtn" prop:role='["contents"]'></anvil-component></div></div>
+      <div class="ui-field"><span>What to print</span><div class="pt-diets" role="group" aria-label="What to print"><anvil-component type="RepeatingPanel" name="part_panel" prop:item_template="Plan_Friday.Items.PickBtn" prop:role='["contents"]'></anvil-component></div></div>
+      <p class="pfnd-offer" anvil:name="offer_part"><span anvil:dom-node="offer"></span> <anvil-component type="Button" name="offer_button" prop:text="See what's included" prop:role='["btn", "btn-sm"]'></anvil-component></p>
+      <div class="ui-row"><anvil-component type="Button" name="print_button" prop:text="Print or save as PDF" prop:role='["btn", "btn-primary", "btn-lg", "ic-print"]'></anvil-component><span class="muted" anvil:dom-node="count" role="status"></span></div>
+      <p class="small muted">Dashed lines are for scissors, dotted ones for folding. In the print window pick 100% or "actual size". Allergy cards are always free.</p>
+      <div class="pfnd-preview" anvil:dom-node="preview"></div>
+    </div>
+  </anvil-block>
+</anvil-form>

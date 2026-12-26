@@ -20,6 +20,11 @@ PAGES = {
     "edit": ("user", "Edit your party"),
     "p": (None, "Party"),
     "sheet": (None, "Order sheet"),
+    "kitchen": ("user", "Cooking times"),
+    "kit": (None, "Party kit"),
+    "ladle": (None, "Your turn to host"),
+    "book": ("user", "Your dinner book"),
+    "cards": ("user", "Table cards"),
     "profile": ("user", "Your profile"),
     "admin": ("admin", "Admin"),
 }
@@ -54,6 +59,21 @@ def _form(name):
     if name == "profile":
         from .Pages.Profile import Profile
         return Profile
+    if name == "kitchen":
+        from .Pages.Kitchen import Kitchen
+        return Kitchen
+    if name == "kit":
+        from .Pages.Kit import Kit
+        return Kit
+    if name == "ladle":
+        from .Pages.Ladle import Ladle
+        return Ladle
+    if name == "book":
+        from .Pages.Book import Book
+        return Book
+    if name == "cards":
+        from .Pages.Cards import Cards
+        return Cards
     from .Pages.Admin import Admin
     return Admin
 

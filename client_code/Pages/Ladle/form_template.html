@@ -1,0 +1,17 @@
+<anvil-form layout="Plan_Friday.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap ui-narrow pfnd-ladle">
+      <div anvil:name="gone_part"><h1>This ladle has moved on</h1><p anvil:dom-node="why"></p><a class="ui-btn primary" href="#new">Host your own party</a></div>
+      <div anvil:name="plan_part">
+        <div class="pfnd-kitart"><anvil-component type="Plan_Friday.Components.Art" name="art"></anvil-component></div>
+        <h1>Your turn to host</h1>
+        <p class="pfnd-lead"><span anvil:dom-node="from"></span> passed you the ladle. Here is the whole plan, ready to be yours:</p>
+        <anvil-component type="RepeatingPanel" name="facts_panel" prop:item_template="Plan_Friday.Items.LeaderRow" prop:role='["pfnd-list"]'></anvil-component>
+        <p class="muted">Only the plan comes along: no guest list, no address, no notes. You pick your own days next.</p>
+        <anvil-component type="CheckBox" name="tell_box" prop:text="Tell the last party's group: show a link to mine on the old page"></anvil-component>
+        <div class="ui-row"><anvil-component type="Button" name="take_button" prop:text="Make it mine" prop:role='["btn", "btn-primary", "btn-lg", "ic-check"]'></anvil-component><a class="ui-btn lg primary" href="#auth" anvil:name="signin">Sign in to take it</a></div>
+        <p class="small muted" anvil:name="signin_note">Hosts need a free account. This link still works when you come back.</p>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

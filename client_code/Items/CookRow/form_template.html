@@ -1,0 +1,13 @@
+<div class="cook-host">
+  <div class="pfnd-cook">
+    <label class="f nm"><span>Dish</span><anvil-component type="TextBox" name="name_box"></anvil-component></label>
+    <label class="f"><span>Prep, min</span><anvil-component type="TextBox" name="prep_box" prop:type="number"></anvil-component></label>
+    <label class="f"><span>How</span><anvil-component type="DropDown" name="where_drop"></anvil-component></label>
+    <label class="f"><span>Cook, min</span><anvil-component type="TextBox" name="cook_box" prop:type="number"></anvil-component></label>
+    <div class="f" anvil:name="temp_part"><label class="f"><span anvil:dom-node="temp_l">Oven °C</span><anvil-component type="TextBox" name="temp_box" prop:type="number"></anvil-component></label></div>
+    <label class="f"><span>Rest, min</span><anvil-component type="TextBox" name="rest_box" prop:type="number"></anvil-component></label>
+    <div class="mv" role="group" anvil:name="move_part">
+      <anvil-component type="Button" name="earlier_button" prop:text="5 min earlier" prop:role='["btn", "btn-sm"]'></anvil-component><span class="small" anvil:dom-node="shift"></span><anvil-component type="Button" name="later_button" prop:text="5 min later" prop:role='["btn", "btn-sm"]'></anvil-component><anvil-component type="Button" name="x_button" prop:text="Remove" prop:role='["btn", "btn-ghost", "btn-icon", "btn-sm", "ic-x"]'></anvil-component>
+    </div>
+  </div>
+</div>

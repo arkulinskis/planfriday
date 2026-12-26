@@ -1,5 +1,42 @@
 allow_embedding: false
 db_schema:
+  lifetime_purchases:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: user
+      target: users
+      type: link_single
+    - admin_ui: {order: 1, width: 220}
+      name: email
+      type: string
+    - admin_ui: {order: 2, width: 110}
+      name: status
+      type: string
+    - admin_ui: {order: 3, width: 90}
+      name: amount
+      type: number
+    - admin_ui: {order: 4, width: 70}
+      name: currency
+      type: string
+    - admin_ui: {order: 5, width: 200}
+      name: session
+      type: string
+    - admin_ui: {order: 6, width: 200}
+      name: payment_intent
+      type: string
+    - admin_ui: {order: 7, width: 180}
+      name: created
+      type: datetime
+    - admin_ui: {order: 8, width: 180}
+      name: updated
+      type: datetime
+    - admin_ui: {order: 9, width: 220}
+      name: note
+      type: string
+    indexes: []
+    server: full
+    title: Lifetime purchases
   app_settings:
     client: none
     columns:
@@ -261,6 +298,11 @@ db_schema:
         width: 200
       name: is_demo
       type: bool
+    - admin_ui:
+        order: 11
+        width: 200
+      name: more
+      type: simpleObject
     indexes: []
     server: full
     title: Guests
@@ -310,9 +352,71 @@ db_schema:
         width: 200
       name: is_demo
       type: bool
+    - admin_ui:
+        order: 8
+        width: 200
+      name: who
+      type: string
     indexes: []
     server: full
     title: Kitty
+  memories:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: host
+      target: users
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: party_id
+      type: string
+    - admin_ui:
+        order: 2
+        width: 200
+      name: title
+      type: string
+    - admin_ui:
+        order: 3
+        width: 200
+      name: day
+      type: string
+    - admin_ui:
+        order: 4
+        width: 200
+      name: served
+      type: simpleObject
+    - admin_ui:
+        order: 5
+        width: 200
+      name: people
+      type: simpleObject
+    - admin_ui:
+        order: 6
+        width: 200
+      name: note
+      type: string
+    - admin_ui:
+        order: 7
+        width: 200
+      name: keep_until
+      type: string
+    - admin_ui:
+        order: 8
+        width: 200
+      name: created
+      type: datetime
+    - admin_ui:
+        order: 9
+        width: 200
+      name: updated
+      type: datetime
+    indexes: []
+    server: full
+    title: Memories
   parties:
     client: none
     columns:
@@ -442,6 +546,11 @@ db_schema:
         width: 200
       name: money
       type: simpleObject
+    - admin_ui:
+        order: 30
+        width: 200
+      name: more
+      type: simpleObject
     indexes: []
     server: full
     title: Parties
@@ -543,6 +652,10 @@ metadata:
 name: Plan Friday
 native_deps:
   head_html: |
+    <link rel="stylesheet" href="_/theme/nd.css?v=5bbedab50d">
+    <script defer src="_/theme/nd-stage.js?v=e8e42a9000"></script>
+    <script defer src="_/theme/pfnd-table3d.js?v=258830903a"></script>
+    <script defer src="_/theme/pfnd-pack.js?v=09218ad7a3"></script>
     <script src="_/theme/legal-kit.js?v=86ab61f30a"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/planfriday.json and run seo.py, not here) -->
     <link rel="canonical" href="https://planfriday.com/">
@@ -600,9 +713,9 @@ native_deps:
     <!-- Prepsto feedback panel: every "Submit feedback" link and button opens it (it is the only feedback channel). No floating button, no cookies, nothing loads until it is opened. Codes: APP_MAKER/prepsto-links.json -->
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="s28bant" data-button="false" data-label="Submit feedback" async></script>
     <link rel="stylesheet" href="_/theme/icons.css?v=51251cc446">
-    <link rel="stylesheet" href="_/theme/app.css?v=abf118808f">
+    <link rel="stylesheet" href="_/theme/app.css?v=03c06a5c38">
     <script src="_/theme/app-kit.js?v=08cc8d1ba1"></script>
-    <script src="_/theme/pf.js?v=b2ef7b92ad"></script>
+    <script src="_/theme/pf.js?v=0a6a996856"></script>
 package_name: Plan_Friday
 runtime_options:
   client_version: '3'

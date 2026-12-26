@@ -1,0 +1,12 @@
+<div class="ui pt-dlg">
+  <h2 class="dlg-h">Door code and parking</h2>
+  <p class="muted">Only people who said yes see this, and only on the day of the party. When the day is over it's deleted.</p>
+  <div class="ui-stack">
+    <label class="ui-field"><span>Door code or buzzer</span><anvil-component type="TextBox" name="door_box" prop:placeholder="4711, then the second bell"></anvil-component></label>
+    <label class="ui-field"><span>Parking and the way in</span><anvil-component type="TextBox" name="park_box" prop:placeholder="Free after 6 behind the church"></anvil-component></label>
+    <label class="ui-field"><span>Phone for the lost <em>(optional)</em></span><anvil-component type="TextBox" name="phone_box" prop:placeholder="+1 514 555 0100"></anvil-component></label>
+    <p class="small muted">It's never in the link preview or in anyone's calendar. Someone who joins on the day itself waits until you let them in.</p>
+    <anvil-component type="Label" name="msg" prop:role='["msg-error"]' prop:visible="false"></anvil-component>
+    <div class="ui-row end"><anvil-component type="Button" name="cancel_button" prop:text="Cancel" prop:role='["btn", "btn-ghost"]'></anvil-component><anvil-component type="Button" name="save_button" prop:text="Save" prop:role='["btn", "btn-primary", "ic-check"]'></anvil-component></div>
+  </div>
+</div>

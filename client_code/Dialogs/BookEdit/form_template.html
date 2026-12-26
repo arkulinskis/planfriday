@@ -1,0 +1,14 @@
+<div class="ui pt-dlg">
+  <h2 class="dlg-h">A dinner to remember</h2>
+  <div class="ui-stack">
+    <div class="ui-row pfnd-steps"><label class="ui-field"><span>Name</span><anvil-component type="TextBox" name="title_box" prop:placeholder="Raclette with the neighbours"></anvil-component></label><label class="ui-field"><span>Day</span><anvil-component type="TextBox" name="day_box" prop:type="date"></anvil-component></label></div>
+    <label class="ui-field"><span>Who came <em>(first names, with commas)</em></span><anvil-component type="TextBox" name="people_box" prop:placeholder="Maya, Sam, Lou"></anvil-component></label>
+    <div class="ui-field"><span>What was served, and how it went</span><anvil-component type="RepeatingPanel" name="served_panel" prop:item_template="Plan_Friday.Items.ServedRow" prop:role='["pfnd-servedlist"]'></anvil-component>
+      <div class="ui-row pl-addrow"><anvil-component type="TextBox" name="dish_box" prop:placeholder="Add a dish"></anvil-component><anvil-component type="Button" name="add_button" prop:text="Add" prop:role='["btn", "btn-sm", "ic-plus"]'></anvil-component></div></div>
+    <label class="ui-field"><span>For next time <em>(optional)</em></span><anvil-component type="TextArea" name="note_box" prop:placeholder="Two breads were not enough." prop:height="70"></anvil-component></label>
+    <label class="ui-field"><span>Keep this page</span><anvil-component type="DropDown" name="keep_drop"></anvil-component></label>
+    <p class="small muted">Only you can read your book. Don't write anything about people's health here.</p>
+    <anvil-component type="Label" name="msg" prop:role='["msg-error"]' prop:visible="false"></anvil-component>
+    <div class="ui-row end"><anvil-component type="Button" name="cancel_button" prop:text="Cancel" prop:role='["btn", "btn-ghost"]'></anvil-component><anvil-component type="Button" name="save_button" prop:text="Save the page" prop:role='["btn", "btn-primary", "ic-check"]'></anvil-component></div>
+  </div>
+</div>

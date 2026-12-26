@@ -359,12 +359,128 @@ if "legal_server" in M:
     ok(call("legal_accept", st["version"], "signup"))
     assert ana["legal_source"] == "signup" and call("legal_state")["accepted_version"] == st["version"]
 
+# ---------------------------------------------------------------------------------- New Dawn: the evening itself
+Day, G, H = M["Day"], M["Guests"], M["Hosting"]
+as_user(ana)
+today = dt.datetime.now(dt.timezone.utc).date()
+NF = dict(FORM, slots=[(today + dt.timedelta(days=2)).isoformat() + "|dinner"], location="12 Secret Street", hide_addr=True, off=0, theme="tacos", cap=20)
+nd = ok(call("create_party", NF))
+NP, NT = T.parties.get_by_id(nd["id"]), nd["token"]
+as_user(None)
+stranger = call("party_view", NT)["view"]
+assert stranger["party"]["location"] == "" and stranger["party"]["place_hidden"] and "Secret" not in json.dumps(stranger)
+gy = ok(call("guest_join", NT, None, "Yes Yara", "yes", 3))["secret"]
+gn = ok(call("guest_join", NT, None, "No Nils", "no"))["secret"]
+gv = ok(call("guest_save", NT, gy, {"kids": 2, "dry": 1, "diet": ["halal"], "allergy": {"items": ["nuts", "bogus"], "text": "Even traces of hazelnut", "share": False}}))["view"]
+assert gv["party"]["location"] == "12 Secret Street" and gv["me"]["allergy"]["items"] == ["nuts"] and gv["me"]["kids"] == 2 and gv["me"]["dry"] == 1
+nv = json.dumps(call("party_view", NT, gn)["view"])
+assert "hazelnut" not in nv and "Secret" not in nv and json.loads(nv)["stats"]["allergies"] == {"nuts": 1}, "others see a nameless count"
+assert all(not x["diet"] for x in json.loads(nv)["guests"] if not x["mine"]) and not json.loads(nv)["allergies"]
+as_user(ana)
+ok(call("host_arrival", nd["id"], {"parking": "Behind the church", "door": "4711#", "phone": "+1 514 555 0100"}, 0))
+ok(call("dish_add", NT, None, {"category": "Dessert", "name": "Hazelnut cake"}))
+hv = call("party_view", NT)["view"]
+assert hv["allergies"][0]["checks"][0]["dish"] == "Hazelnut cake" and hv["arrival"]["door"] == "4711#"
+ok(call("lock_slot", nd["id"], NP["slots"][0], "19:00"))
+as_user(None)
+def leaks(sec): return "4711" in json.dumps(call("party_view", NT, sec)) or "church" in json.dumps(call("party_view", NT, sec))
+assert not leaks(gy) and not leaks(gn) and not leaks(None) and call("party_view", NT, gy)["view"]["arrival"] == {"open": False, "why": "day"}
+bad(call("guest_late", NT, gy, 20), "not before the day")
+card_html = M["Preview"].preview_html("https://x", NT)
+assert "4711" not in card_html and "Secret" not in card_html and "hazelnut" not in card_html
+yara = T.guests.get(name="Yes Yara")
+NP.update(slots=[today.isoformat() + "|late"], chosen=today.isoformat() + "|late", chosen_time="21:30")
+assert call("party_view", NT, gy)["view"]["arrival"]["why"] == "ask", "someone who joined on the day waits for the host"
+yara["created"] = now - dt.timedelta(days=3)
+assert leaks(gy) and not leaks(gn) and not leaks(None), "on the day, only for people who said yes"
+lv = ok(call("guest_late", NT, gy, 20))["view"]
+assert [g["late"] for g in lv["guests"] if g["name"] == "Yes Yara"] == [20]
+assert not any(g["late"] for g in call("party_view", NT)["view"]["guests"]), "a stranger doesn't see who is late"
+bad(call("guest_late", NT, gn, 20)); bad(call("guest_late", NT, gy, 17))
+ok(call("guest_save", NT, gy, {"rsvp": "no"})); assert not leaks(gy); ok(call("guest_save", NT, gy, {"rsvp": "yes"}))
+ny = ok(call("guest_join", NT, None, "Gate Crasher", "yes"))["secret"]
+assert not leaks(ny)
+as_user(bob); bad(call("host_let_in", nd["id"], T.guests.get(name="Gate Crasher").get_id())); bad(call("host_arrival", nd["id"], {}, 0))
+as_user(ana); ok(call("host_let_in", nd["id"], T.guests.get(name="Gate Crasher").get_id()))
+as_user(None); assert leaks(ny)
+as_user(ana); bad(call("ladle_pass", nd["id"], "x"))
+# Grandma
+gm = ok(call("host_save_guest", nd["id"], None, {"name": "Grandma", "rsvp": "yes", "plus": 0, "allergy": {"text": "no onions"}, "diet": ["df"]}))["view"]
+gran = [g for g in gm["guests"] if g["name"] == "Grandma"][0]
+assert gran["by_host"] and gran["diet"] == ["df"]
+ok(call("host_save_guest", nd["id"], gran["id"], {"name": "Grandma Rose", "rsvp": "maybe"}))
+bad(call("host_save_guest", nd["id"], yara.get_id(), {"name": "Hacked"}), "the host can't answer for people who answer themselves")
+as_user(bob); bad(call("host_save_guest", nd["id"], None, {"name": "X"}))
+# the kitty: drinks and children
+km = G.kitty_math([{"id": "a", "name": "A", "rsvp": "yes", "plus": 0}, {"id": "b", "name": "B", "rsvp": "yes", "plus": 2, "kids": 2}, {"id": "c", "name": "C", "rsvp": "yes", "plus": 0, "dry": 1}],
+                  [{"kind": "spent", "by": "a", "cents": 9000, "who": "all"}, {"kind": "spent", "by": "a", "cents": 3001, "who": "drinks"}], 0.5)
+sh = {b["id"]: b["share"] for b in km["balances"]}
+assert sum(sh.values()) == 12001 and sh["c"] == 2250 and sh["a"] in (3750, 3751), sh
+assert sum(b["balance"] for b in km["balances"]) == 0
+as_user(ana)
+ok(call("host_kid_share", nd["id"], 0)); bad(call("host_kid_share", nd["id"], 7))
+kv = ok(call("kitty_add", NT, None, "Wine", 30, "drinks"))["view"]["kitty"]
+assert kv["uneven"] and kv["rows"][0]["who"] == "drinks" and kv["kid_share"] == 0
+ok(call("host_kid_share", nd["id"], 1))
+# the cooking plan and the ladle
+ok(call("save_plan", nd["id"], {"serve": "19:30", "items": [{"name": "Lasagne", "cook": 60, "where": "oven", "temp": 190, "rest": "x"}, {"name": ""}]}))
+gp = ok(call("get_plan", nd["id"]))
+assert gp["plan"]["items"][0]["rest"] == 0 and len(gp["plan"]["items"]) == 1 and gp["heads"]["kids"] == 2
+as_user(bob); bad(call("get_plan", nd["id"])); bad(call("save_plan", nd["id"], {}))
+as_user(None); ok(call("guest_next", NT, gy, True))
+as_user(ana)
+assert call("party_view", NT)["view"]["ladle"]["volunteers"] == ["Yes Yara"]
+pas = ok(call("ladle_pass", nd["id"], yara.get_id()))
+code2 = ok(call("ladle_pass", nd["id"], yara.get_id()))["code"]
+as_user(None)
+bad(call("ladle_open", NT, pas["code"]), "a second pass cancels the first link"); bad(call("ladle_open", NT, None, gn))
+assert call("party_view", NT, gy)["view"]["ladle"]["mine"] and not call("party_view", NT, gn)["view"]["ladle"]["mine"]
+lo = json.dumps(ok(call("ladle_open", NT, code2)))
+assert "Lasagne" in lo and not any(w in lo for w in ("Yara", "Nils", "Grandma", "Secret", "Hazelnut", "4711", "hazelnut", "salsa\""))
+as_user(bob)
+tk = ok(call("ladle_take", NT, code2, None, True, 60))
+nq = T.parties.get_by_id(tk["id"])
+assert nq["host"] == bob and nq["location"] == "" and nq["blurb"] == "" and len(T.guests.search(party=nq)) == 1 and "arrival" not in Day.more(nq)
+bad(call("ladle_take", NT, code2, None, True, 60), "only once")
+as_user(None); assert call("party_view", NT)["view"]["ladle"]["next"]["token"] == nq["token"]
+# after the party: the code is wiped, the book remembers
+NP.update(slots=["2026-01-02|dinner"], chosen="2026-01-02|dinner")
+assert not leaks(gy) and "arrival" not in Day.more(NP), "after the party the door code is gone from the database"
+as_user(ana)
+assert "4711" not in json.dumps(call("party_view", NT))
+NP.update(chosen=(today - dt.timedelta(days=1)).isoformat() + "|lunch", slots=[(today - dt.timedelta(days=1)).isoformat() + "|lunch"])
+assert any(w["id"] == nd["id"] for w in ok(call("book_list"))["waiting"])
+pg = ok(call("book_start", nd["id"]))["page"]
+assert "Yes Yara" in pg["people"] and pg["served"][0]["n"] == "Hazelnut cake" and "Ana" not in pg["people"]
+ok(call("book_save", pg["id"], dict(pg, served=[{"n": "Hazelnut cake", "s": "out"}], years=2)))
+as_user(bob); bad(call("book_save", pg["id"], pg)); bad(call("book_start", nd["id"])); ok(call("book_delete", pg["id"]))
+as_user(None); ok(call("guest_forget", NT, gy))
+as_user(ana)
+assert "Yes Yara" not in json.dumps(call("book_list")["pages"]), "a guest who leaves the list leaves the book"
+ok(call("book_forget", "Gate Crasher")); assert "Gate Crasher" not in json.dumps(call("book_list")["pages"])
+assert ok(call("book_hints", nd["id"]))["hints"] == []
+T.memories.search()[0]["keep_until"] = "2020-01-01"; assert not call("book_list")["pages"], "pages end on their date"
+# the table pack
+assert len(call("pack_styles")) == 6
+tp = ok(call("table_pack", nd["id"], "mail")); assert tp["places"] and tp["labels"]
+anvil.secrets.SECRETS["stripe_secret_key"] = "sk_test_x"
+bad(call("table_pack", nd["id"], "mail"), "other styles need the unlock")
+fr = ok(call("table_pack", nd["id"], "sketch")); assert fr["places"] is None and fr["labels"] is None and fr["allergies"] is not None and fr["counts"]["places"]
+del anvil.secrets.SECRETS["stripe_secret_key"]
+as_user(bob); bad(call("table_pack", nd["id"], "sketch"), "someone else's party")
+as_user(ana); ok(call("remove_party", nd["id"]))
+nomail = person("secret.address@example.com")
+as_user(nomail)
+q = ok(call("create_party", NF)); as_user(None)
+assert "ecret.address" not in json.dumps(call("party_view", q["token"])) and "ecret.address" not in M["Preview"].preview_html("https://x", q["token"]), "no name from an email"
+
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
 PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept",
           # the party link works without an account (Guests.py checks the link and the guest's secret)
           "party_view", "guest_join", "guest_save", "guest_forget", "dish_add", "dish_remove", "comment_add", "comment_remove",
-          "kitty_add", "kitty_remove", "kitty_paid"}
+          "kitty_add", "kitty_remove", "kitty_paid", "lifetime_status", "lifetime_confirm",
+          "guest_late", "guest_next", "ladle_open", "pack_styles"}
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue

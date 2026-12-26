@@ -13,13 +13,13 @@ import anvil.server
 from anvil.tables import app_tables
 
 from . import common as C
-from . import DemoData, Guests, Weather
+from . import Day, DemoData, Guests, Memory, Weather
 
 STYLES = ("potluck", "hostcooks", "byob")
-COVERS = ("classic", "soup", "pancakes", "dumplings", "tacos", "fondue", "pizza", "roast", "salad", "pie", "wine", "bbq", "cake")
+COVERS = ("classic", "soup", "pancakes", "dumplings", "tacos", "fondue", "pizza", "roast", "salad", "pie", "wine", "bbq", "cake", "raclette", "games")
 MAX_SLOTS, MAX_CATS, MAX_PARTIES = 14, 14, 200
 # When each part of the day starts (same as PARTS in client_code/pf.py): a slot's start, for the "answers by" check.
-PART_START = {"brunch": "10:30", "lunch": "12:30", "afternoon": "15:00", "dinner": "19:00", "late": "21:30"}
+PART_START = Day.PART_START
 CURRENCIES = ("$", "€", "£")
 EXTRAS = ("answer_by", "money")  # newer columns: saved on their own, so the app works before the schema is accepted
 
@@ -59,8 +59,26 @@ def clean_money(m):
     return {"amount": amount, "currency": cur, "note": C.text(m.get("note"), 60)}, None
 
 
+def clean_more(data):
+    """The form's newer fields that live in parties.more (only the ones it sent)."""
+    out = {}
+    if "theme" in data:
+        t = data.get("theme")
+        out["theme"] = t if isinstance(t, str) and re.match(r"^[a-z]{3,20}$", t) else None
+    if "hide_addr" in data:
+        out["hide_addr"] = True if data.get("hide_addr") else None
+    if "off" in data and isinstance(data["off"], (int, float)) and -840 <= data["off"] <= 840:
+        out["off"] = int(data["off"])
+    return out
+
+
 def _save_extras(p, extras):
     """Write answer_by / money (columns added 2026-11-20). Returns a note when they couldn't be saved yet."""
+    more = extras.pop("more", None)
+    if more and not Day.set_more(p, **more) and more.get("hide_addr"):
+        # the place must not stay public when the host asked to hide it: leave it out until it can be hidden
+        p["location"] = ""
+        return "Saved, but the place can't be hidden yet, so we left it out. Add it again after the next app update."
     missed = [k for k, v in extras.items() if not C.set_col(p, k, v) and v]
     if missed:
         return "Saved. The deadline and chip-in switch on after a quick app update, so they're not on the page yet."
@@ -132,12 +150,13 @@ def _read(data):
             "cover": data.get("cover") if data.get("cover") in COVERS else "classic",
             "cap": cap, "slots": slots, "categories": cats, "wanted": wanted, "outdoors": bool(data.get("outdoors")),
             "wx_query": C.text(data.get("wx_place"), 80),
-            "answer_by": clean_answer_by(data.get("answer_by"), slots), "money": money}, None
+            "answer_by": clean_answer_by(data.get("answer_by"), slots), "money": money,
+            "more": clean_more(data)}, None
 
 
 def _split(f):
     """Take the newer columns out of the form fields (they're saved separately by _save_extras)."""
-    return {k: f.pop(k) for k in EXTRAS if k in f}
+    return {k: f.pop(k) for k in EXTRAS + ("more",) if k in f}
 
 
 def _place(f, p=None):
@@ -187,7 +206,7 @@ def _host_row(p):
     me = p["host"]
     g = app_tables.guests.get(party=p, user=me)
     if g is None:
-        g = app_tables.guests.add_row(party=p, user=me, secret_hash=None, name=C.name_of(me), rsvp="yes", plus=0,
+        g = app_tables.guests.add_row(party=p, user=me, secret_hash=None, name=C.public_name(me, "The host"), rsvp="yes", plus=0,
                                       diet=[], avail={}, created=C.now(), updated=C.now(), is_demo=bool(p["is_demo"]))
     return g
 
@@ -210,8 +229,9 @@ def summary(p, me):
     mine = [g for g in guests if me is not None and g["user"] == me]
     return {"id": p.get_id(), "token": p["token"], "title": p["title"], "cover": p["cover"] or "classic",
             "catalog_no": p["catalog_no"], "slots": list(p["slots"] or []), "chosen": p["chosen"],
-            "chosen_time": p["chosen_time"], "status": p["status"] or "open", "host_name": C.name_of(p["host"]),
-            "location": p["location"] or "", "is_host": me is not None and p["host"] == me,
+            "chosen_time": p["chosen_time"], "status": p["status"] or "open", "host_name": C.public_name(p["host"]),
+            "location": (p["location"] or "") if Guests.may_see_place(p, mine[0] if mine else None, me is not None and p["host"] == me) else "",
+            "phase": Day.phase(p), "ended": Day.ended(p), "is_host": me is not None and p["host"] == me,
             "my_rsvp": mine[0]["rsvp"] if mine else None, "demo": bool(p["is_demo"]),
             "yes": s["yes"], "maybe": s["maybe"], "heads": s["heads"], "best": s["best"], "filled": s["filled"],
             "wanted_total": s["wanted_total"], "dishes": s["dishes"], "guests": len(guests),
@@ -232,6 +252,7 @@ def get_home():
     """The parties you host, the ones you're on the guest list of, and the sample party's link."""
     DemoData.ensure_loaded()
     me = C.require_user()
+    Memory.purge(me)
     hosting = [summary(p, me) for p in app_tables.parties.search(host=me)]
     hosted = {h["id"] for h in hosting}
     invited = []
@@ -375,6 +396,9 @@ def duplicate_party(party_id):
         except ValueError:
             pass
     _save_extras(p, {k: v for k, v in extras.items() if v})
+    # the kit, the cooking plan and the settings come along; the door code, the ladle and everything about guests don't
+    keep = Day.more(src)
+    Day.set_more(p, **{k: keep[k] for k in ("theme", "plan", "hide_addr", "kid_share", "off") if k in keep})
     _host_row(p)
     return C.ok(id=p.get_id(), token=p["token"])
 

@@ -44,7 +44,12 @@
       '<path class="k" d="M16 36h68a34 26 0 0 1-68 0z"/><path d="M16 36h68"/><path d="M32 58l-9 18M68 58l9 18M50 62v14M19 76h10M71 76h10"/>',
     cake: '<path class="y" d="M35 28v-12M50 28v-12M65 28v-12" style="stroke-width:4.5"/><path class="r" d="M35 12c-3-2-2-6 0-8 2 2 3 6 0 8zM50 12c-3-2-2-6 0-8 2 2 3 6 0 8zM65 12c-3-2-2-6 0-8 2 2 3 6 0 8z"/>' +
       '<rect class="p" x="20" y="28" width="60" height="38" rx="3"/><path class="r" d="M20 31h60v8q-4 7-8 0-5 8-10 0-5 8-10 0-5 8-10 0-5 8-10 0-4 7-8 0z"/>' +
-      '<path class="thin" d="M24 52h52"/><path d="M10 68h80"/>'
+      '<path class="thin" d="M24 52h52"/><path d="M10 68h80"/>',
+    raclette: '<path d="M34 16c-3-4 3-6 0-10M50 14c-3-4 3-6 0-10M66 16c-3-4 3-6 0-10"/><rect class="n" x="16" y="24" width="68" height="10" rx="3"/><rect class="r" x="24" y="19" width="14" height="5" rx="2"/><circle class="g" cx="52" cy="20" r="3.6"/><circle class="p" cx="64" cy="20" r="3.6"/>' +
+      '<path d="M22 34v26M78 34v26"/><path class="y" d="M30 46h40l-3 7q-3 9-6 0-4 11-8 0-4 8-8 0-4 9-7 0-3 4-5 0z"/><path d="M70 49h20"/><rect class="p" x="12" y="60" width="76" height="9" rx="3"/>',
+    games: '<rect class="p" x="16" y="16" width="26" height="38" rx="3" transform="rotate(-12 29 35)"/><path class="r" d="M29 42c-8-6-8-11-4-12 2 0 3 1 4 3 1-2 2-3 4-3 4 1 4 6-4 12z" transform="rotate(-12 29 35)"/>' +
+      '<rect class="y" x="38" y="12" width="26" height="38" rx="3" transform="rotate(8 51 31)"/><path class="k" d="M51 22c6 6 9 9 6 12-2 2-4 1-5 0l1 5h-4l1-5c-1 1-3 2-5 0-3-3 0-6 6-12z" transform="rotate(8 51 31)"/>' +
+      '<rect class="n" x="56" y="44" width="26" height="26" rx="5" transform="rotate(10 69 57)"/><circle class="p ns" cx="63" cy="51" r="2.6"/><circle class="p ns" cx="69" cy="57" r="2.6"/><circle class="p ns" cx="75" cy="63" r="2.6"/><path d="M14 70h36"/>'
   };
 
   /* An SVG picture; label = its accessible name, "" = decorative (hidden from screen readers). */

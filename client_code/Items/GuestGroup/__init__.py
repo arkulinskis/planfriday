@@ -11,6 +11,11 @@ class GuestGroup(GuestGroupTemplate):
         self.dom_nodes["label"].textContent = self.item["label"]
         self.guests_panel.items = self.item["guests"]
         self.guests_panel.add_event_handler("x-kick", self._kick)
+        self.guests_panel.add_event_handler("x-editguest", self._edit)
+
+    def _edit(self, id, **e):
+        if self.parent:
+            self.parent.raise_event("x-editguest", id=id)
 
     def _kick(self, id, name, **e):
         if self.parent:

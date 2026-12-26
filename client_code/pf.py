@@ -15,7 +15,7 @@ from anvil.js import window
 # ------------------------------------------------------------------ pictures (pf.js ART)
 COVERS = [("classic", "Casserole"), ("soup", "Soup pot"), ("pancakes", "Pancakes"), ("dumplings", "Dumplings"),
           ("tacos", "Tacos"), ("fondue", "Fondue"), ("pizza", "Pizza"), ("roast", "Roast"), ("salad", "Salad bowl"),
-          ("pie", "Pie"), ("wine", "Wine"), ("bbq", "Grill"), ("cake", "Cake")]
+          ("pie", "Pie"), ("wine", "Wine"), ("bbq", "Grill"), ("cake", "Cake"), ("raclette", "Raclette"), ("games", "Games")]
 COVER_NAMES = dict(COVERS)
 
 
@@ -65,6 +65,12 @@ IDEAS: list = [
     {"key": "birthday", "no": "26W 0101", "name": "Birthday Dinner", "cover": "cake", "tags": ["crowd"], "serves": "6–14", "effort": 2, "style": "potluck",
      "blurb": "A potluck with a purpose. One cake, many candles, and a menu that comes together by itself.",
      "slots": [(0, "dinner"), (1, "dinner")], "menu": [("Starters", 1), ("Mains", 2), ("Sides", 2), ("Cake", 1), ("Drinks", 2)]},
+    {"key": "raclette", "no": "88R 2612", "name": "Raclette Night", "cover": "raclette", "tags": ["cosy", "handson"], "serves": "4–8", "effort": 1, "style": "hostcooks",
+     "blurb": "A hot grill in the middle and everyone melts their own. Potatoes from the host, the rest from the crowd.",
+     "slots": [(0, "dinner"), (1, "dinner")], "menu": [("Cheese", 2), ("Cold cuts", 1), ("Vegetables for the grill", 2), ("Pickles", 1), ("Dessert", 1), ("Drinks", 2)]},
+    {"key": "games", "no": "77G 0606", "name": "Games Night", "cover": "games", "tags": ["cosy", "crowd"], "serves": "4–10", "effort": 1, "style": "potluck",
+     "blurb": "Bring a game and something you can eat with one hand. Short game first, the long one after dinner.",
+     "slots": [(0, "dinner"), (1, "dinner"), (2, "afternoon")], "menu": [("Buns & fillings", 2), ("Snacks", 3), ("Dessert", 1), ("Drinks", 2), ("A game", 3)]},
     {"key": "classic", "no": "01F 0001", "name": "The Classic Potluck", "cover": "classic", "tags": ["crowd"], "serves": "Any", "effort": 1, "style": "potluck",
      "blurb": "The original. A little of everything: starter, soup, salad, main, sides, dessert and drinks.",
      "slots": [(0, "dinner"), (1, "dinner"), (2, "lunch")], "menu": [("Starters", 1), ("Soup", 1), ("Salad", 1), ("Mains", 2), ("Sides", 2), ("Dessert", 2), ("Drinks", 2)]},
@@ -235,6 +241,31 @@ def has_nuts(text):
     return bool(window.PF.test(NUT_WORDS, text)) and not window.PF.test(NUT_FREE, text)
 
 
+# The 14 allergens the UK Food Standards Agency lists (same keys as ALLERGENS in server_code/Guests.py).
+ALLERGENS = [("milk", "Milk"), ("eggs", "Eggs"), ("gluten", "Gluten"), ("peanuts", "Peanuts"), ("nuts", "Tree nuts"), ("sesame", "Sesame"),
+             ("soy", "Soya"), ("fish", "Fish"), ("shellfish", "Crustaceans"), ("molluscs", "Molluscs"), ("mustard", "Mustard"),
+             ("celery", "Celery"), ("lupin", "Lupin"), ("sulphites", "Sulphites")]
+ALLERGEN_SOURCE = ("https://www.gov.uk/government/publications/food-allergy-and-intolerance-advice-for-consumers/"
+                   "food-allergy-and-intolerance-advice-for-consumers")
+
+
+def allergen(k):
+    return dict(ALLERGENS).get(k, "Something else")
+
+
+def allergy_words(a):
+    """'Milk, eggs. Even traces' from {items, text}."""
+    names = ", ".join(allergen(k) for k in a.get("items") or [])
+    text = a.get("text") or ""
+    return names + (". " if names and text else "") + text
+
+
+def clock_off(day=None):
+    """Minutes east of UTC on this device, on the party's day (summer time may differ from today)."""
+    d = anvil.js.new(window.Date, day.year, day.month - 1, day.day, 12) if day else anvil.js.new(window.Date)
+    return -int(d.getTimezoneOffset())
+
+
 def diet_label(k):
     return dict(DIETS).get(k, k)
 
@@ -252,6 +283,13 @@ def party_url(token):
     if path.startswith("/p/"):
         path = "/"
     return str(loc.origin) + path.rstrip("/") + "/p/" + str(window.encodeURIComponent(token))
+
+
+def site():
+    """This app's own address without a slash at the end (also right on a /p/<token> page)."""
+    loc = window.location
+    path = str(loc.pathname or "/")
+    return str(loc.origin) + ("" if path.startswith("/p/") else path.rstrip("/"))
 
 
 def host_first(p):

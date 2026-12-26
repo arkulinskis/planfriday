@@ -9,9 +9,11 @@ flagged is_demo=True, so remove() deletes exactly what load() added (plus anythi
 """
 import datetime as dt
 
+import anvil.tables as tables
 from anvil.tables import app_tables
 
 from . import common as C
+from . import Day
 
 SAMPLE_TOKEN = "sample"
 # The sample parties' weather check is for Montréal (stored directly, so loading the demo needs no look-up).
@@ -27,7 +29,7 @@ DEMO_HOSTS: list = [
 # Dishes: (guest index, category, name, serves, tags). Comments: (guest index, hours ago, text).
 DEMO_PARTIES: list = [
     {"token": SAMPLE_TOKEN, "host": 0, "catalog_no": "No. 12F 4108", "title": "Soup Night Supper", "cover": "soup",
-     "style": "potluck", "cap": 12, "location": "Maya's flat, 3rd floor (buzz 31)",
+     "style": "potluck", "cap": 12, "location": "Maya's flat, 3rd floor",
      "blurb": "It's getting cold, so: soup. Everyone brings a pot of something, I'll do bread and bowls. "
               "Come hungry, leave with leftovers.",
      "slots": [(0, "dinner"), (1, "dinner"), (2, "lunch")], "chosen": None,
@@ -43,8 +45,8 @@ DEMO_PARTIES: list = [
                 (3, "Salad", "Bitter leaves, pear & walnut", 6, ["veg", "gf", "nuts"])],
      "comments": [(0, 30, "Big pot energy only. I have 12 bowls and exactly 9 spoons, so bring a spoon if you're particular about it."),
                   (1, 26, "Saturday works so much better for me. Bringing a +1 (Dev), he's on bread duty in spirit."),
-                  (4, 20, "Heads up: nut allergy here! Not the scary kind, just the itchy kind."),
-                  (3, 8, "Noted, Lou: the walnuts go in a separate bowl."),
+                  (4, 20, "Crumble's sorted. It's my gran's, so please be nice about it."),
+                  (3, 8, "The walnuts go in a separate bowl, just so everyone knows."),
                   (6, 3, "Is there parking on the street? Asking for my car.")],
      # The kitty: (guest index, what, amount). 6 heads (Priya brings Dev) -> $12 each: Priya pays Maya $24, Sam pays Kofi $12.
      "kitty": [(0, "Bread, butter and candles", 36.0), (6, "Cider and mulling spices", 24.0),
@@ -85,7 +87,7 @@ def state():
 
 def version():
     """Changes when the demo content changes (and once the kitty table exists), so the samples reload by themselves."""
-    return "2" + ("k" if C.table("kitty") is not None else "")
+    return "3" + ("k" if C.table("kitty") is not None else "")
 
 
 def weekend_friday(today=None):
@@ -98,6 +100,15 @@ def weekend_friday(today=None):
 def ensure_loaded():
     """Call from the app's main data callables: loads the demo once (unless an admin removed it), and moves
     it to the new weekend when the week turns."""
+    s = state()
+    if s == "never" or (s == "loaded" and (C.get_setting("demo_week") != weekend_friday().isoformat()
+                                           or C.get_setting("demo_version") != version())):
+        _reload()
+
+
+@tables.in_transaction
+def _reload():
+    """Two first visitors at the same moment must not load the samples twice: the second one looks again and stops."""
     s = state()
     if s == "never" or (s == "loaded" and (C.get_setting("demo_week") != weekend_friday().isoformat()
                                            or C.get_setting("demo_version") != version())):
@@ -126,9 +137,12 @@ def load():
         guests = []
         for i, (name, rsvp, plus, diet, answers) in enumerate(d["guests"]):
             avail = {slots[j]: {"y": "yes", "m": "maybe", "n": "no"}[a] for j, a in enumerate(answers) if a in "ymn"}
-            guests.append(app_tables.guests.add_row(
+            g = app_tables.guests.add_row(
                 party=p, user=hosts[d["host"]] if i == 0 else None, secret_hash=None, name=name, rsvp=rsvp, plus=plus,
-                diet=diet, avail=avail, created=C.now() - dt.timedelta(hours=48 - 4 * i), updated=C.now(), is_demo=True))
+                diet=diet, avail=avail, created=C.now() - dt.timedelta(hours=48 - 4 * i), updated=C.now(), is_demo=True)
+            if "nutfree" in diet:
+                Day.set_more(g, allergy={"items": ["nuts"], "text": "Even a little walnut makes me itch", "share": True})
+            guests.append(g)
         for i, (who, cat, name, serves, tags) in enumerate(d["dishes"]):
             app_tables.dishes.add_row(party=p, guest=guests[who], category=cat, name=name, serves=serves, tags=tags, note="",
                                       created=C.now() - dt.timedelta(hours=40 - 5 * i), is_demo=True)

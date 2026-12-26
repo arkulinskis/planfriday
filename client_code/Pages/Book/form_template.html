@@ -1,0 +1,18 @@
+<anvil-form layout="Plan_Friday.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap pfnd-book">
+      <h1>Your dinner book</h1>
+      <p class="pfnd-lead">Who came, what you served, what ran out. So nobody gets the same lasagne twice. Only you can read it.</p>
+      <p class="muted" anvil:name="soon">The dinner book switches on after the next app update.</p>
+      <div anvil:name="ready">
+        <div class="ui-row"><anvil-component type="Button" name="new_button" prop:text="Write a page by hand" prop:role='["btn", "btn-primary", "ic-edit"]'></anvil-component></div>
+        <div class="pfnd-waiting" anvil:name="wait_part"><p>Parties you haven't written down yet:</p><anvil-component type="RepeatingPanel" name="wait_panel" prop:item_template="Plan_Friday.Items.PickBtn" prop:role='["pt-diets"]'></anvil-component></div>
+        <p class="muted" anvil:name="empty">No pages yet. After your next party, its guests and dishes are one tap away.</p>
+        <div class="pfnd-find" anvil:name="find_part"><label class="ui-field"><span>Who's coming? See what they've had</span><anvil-component type="TextBox" name="find_box" prop:placeholder="Maya"></anvil-component></label></div>
+        <anvil-component type="RepeatingPanel" name="pages_panel" prop:item_template="Plan_Friday.Items.BookPage" prop:role='["pfnd-pages"]'></anvil-component>
+        <div class="pfnd-people" anvil:name="people_part"><h2>People in your book</h2>
+          <p class="muted">Tap a name to take that person off every page. Guests who take themselves off a party's list disappear here too.</p><anvil-component type="RepeatingPanel" name="people_panel" prop:item_template="Plan_Friday.Items.PickBtn" prop:role='["pt-diets"]'></anvil-component></div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

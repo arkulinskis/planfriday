@@ -1,0 +1,21 @@
+<anvil-form layout="Plan_Friday.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap pfnd-kit">
+      <a class="pfnd-back" href="#catalogue"><i class="ic ic-back"></i>All the party ideas</a>
+      <div class="nd-split pfnd-kithead">
+        <div><h1 anvil:dom-node="name"></h1><p class="pfnd-lead" anvil:dom-node="line"></p>
+          <div class="ui-row"><a class="ui-btn primary lg" href="#" anvil:dom-node="use">Host this one</a><anvil-component type="Button" name="print_button" prop:text="Print the list" prop:role='["btn", "btn-lg", "ic-print"]'></anvil-component></div></div>
+        <div class="pfnd-kitart"><anvil-component type="Plan_Friday.Components.Art" name="art"></anvil-component></div>
+      </div>
+      <div class="pfnd-two">
+        <section class="pfnd-open"><h2>What to buy</h2>
+          <div class="ui-row pfnd-steps pfnd-noprint"><div class="ui-field"><span>Adults</span><div class="pt-step" role="group" aria-label="Adults"><anvil-component type="Button" name="adults_less" prop:text="−" prop:role='["step"]'></anvil-component><anvil-component type="Label" name="adults_n" prop:role='["step-n"]'></anvil-component><anvil-component type="Button" name="adults_more" prop:text="+" prop:role='["step"]'></anvil-component></div></div><div class="ui-field"><span>Children</span><div class="pt-step" role="group" aria-label="Children"><anvil-component type="Button" name="kids_less" prop:text="−" prop:role='["step"]'></anvil-component><anvil-component type="Label" name="kids_n" prop:role='["step-n"]'></anvil-component><anvil-component type="Button" name="kids_more" prop:text="+" prop:role='["step"]'></anvil-component></div></div><div class="ui-field"><span>Weights in</span><div class="ui-seg" role="group" aria-label="Weights in"><anvil-component type="RepeatingPanel" name="weight_panel" prop:item_template="Plan_Friday.Items.PickBtn" prop:role='["contents"]'></anvil-component></div></div></div>
+          <anvil-component type="RepeatingPanel" name="list_panel" prop:item_template="Plan_Friday.Items.LeaderRow" prop:role='["pfnd-list"]'></anvil-component>
+          <p class="small muted">Amounts are our rule of thumb: children count half, and hungry cousins count double.</p></section>
+        <section class="pfnd-open"><h2>What happens when</h2><anvil-component type="RepeatingPanel" name="time_panel" prop:item_template="Plan_Friday.Items.TimeRow" prop:role='["pfnd-times"]'></anvil-component>
+          <h3 class="pfnd-h3">What to play</h3><p anvil:dom-node="music"></p>
+          <h3 class="pfnd-h3">Something to do</h3><p anvil:dom-node="game"></p></section>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

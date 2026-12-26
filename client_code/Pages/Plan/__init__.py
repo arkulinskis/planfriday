@@ -13,7 +13,7 @@ def from_idea(i):
     st = {"title": "" if i["key"] == "classic" else i["name"], "blurb": "", "location": "", "style": i["style"],
           "cover": i["cover"], "cap": "", "idea": i["key"], "wx_place": pf.get("town", "") or "",
           "outdoors": "outdoor" in i["tags"], "menu": [{"name": m, "wanted": n} for m, n in i["menu"]], "slots": {},
-          "answer_by": "", "money": None}
+          "answer_by": "", "money": None, "hide_addr": False, "theme": i["key"] if i["key"] != "classic" else None}
 
     def keys(w):
         return [k for k in (pf.slot_key(pf.friday(w), d, p) for d, p in i["slots"]) if not pf.is_past(k)]
@@ -75,7 +75,8 @@ class Plan(PlanTemplate):
                        "wx_place": p.get("wx_place") or "", "outdoors": bool(p.get("outdoors")),
                        "menu": [{"name": c, "wanted": 1 if p["wanted"].get(c) is None else p["wanted"][c]} for c in p["categories"]],
                        "slots": {k: True for k in p["slots"]},
-                       "answer_by": p.get("answer_by") or "", "money": p.get("money")}
+                       "answer_by": p.get("answer_by") or "", "money": p.get("money"),
+                       "hide_addr": bool(p.get("hide_addr")), "theme": p.get("theme")}
             w = 0
             if p["slots"]:
                 w = int(round((pf.friday(0, pf.slot(p["slots"][0])[0]) - pf.friday(0)).days / 7.0))
@@ -87,6 +88,7 @@ class Plan(PlanTemplate):
             self.st = from_idea(i or pf.idea("classic"))
             if not i:
                 self.st["idea"] = None
+                self.st["theme"] = None
         self._draw()
 
     # ---------------------------------------------------------------- drawing
@@ -113,12 +115,13 @@ class Plan(PlanTemplate):
         self._styles()
         self.location_box.text = st["location"]
         self.cap_box.text = str(st.get("cap") or "")
+        self.hide_box.checked = bool(st.get("hide_addr"))
         self.town_box.text = st.get("wx_place") or ""
         self.outdoors_box.checked = bool(st.get("outdoors"))
         self.blurb_box.text = st["blurb"]
         money = st.get("money") or {}
         self.cur_box.selected_value = money.get("currency") or pf.guess_currency()
-        self.chip_box.text = money.get("amount") or None
+        self.chip_box.text = str(money.get("amount") or "")
         self.chip_note_box.text = money.get("note") or ""
 
     def _covers(self):
@@ -298,7 +301,8 @@ class Plan(PlanTemplate):
                 return
         data = {"title": title, "blurb": self.blurb_box.text or "", "location": self.location_box.text or "", "style": st["style"],
                 "cover": st["cover"], "cap": cap, "slots": slots, "categories": cats, "wanted": wanted, "wx_place": town,
-                "outdoors": bool(self.outdoors_box.checked), "answer_by": st.get("answer_by") or None, "money": money}
+                "outdoors": bool(self.outdoors_box.checked), "answer_by": st.get("answer_by") or None, "money": money,
+                "hide_addr": bool(self.hide_box.checked), "theme": st.get("theme"), "off": pf.clock_off(pf.slot(sorted(slots)[0])[0])}
         self.submit_button.enabled = False
         try:
             r = anvil.server.call("update_party", self.party_id, data) if self.editing else anvil.server.call("create_party", data)

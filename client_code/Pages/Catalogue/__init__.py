@@ -5,7 +5,7 @@ from ... import pf, router
 
 
 class Catalogue(CatalogueTemplate):
-    """#catalogue[/tag]: the 13 party ideas (pf.IDEAS) as catalogue items, with a tag filter. "Order this party"
+    """#catalogue[/tag]: the 15 party ideas (pf.IDEAS) as catalogue items, with a tag filter. "Order this party"
     opens the party form filled in (#new/<idea>); signed-out visitors sign up first (router)."""
 
     def __init__(self, args=(), **properties):

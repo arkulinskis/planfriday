@@ -1,7 +1,7 @@
 <div class="ui pt-dlg">
   <div class="pf-label" anvil:dom-node="party"></div>
   <h2 class="dlg-h">I spent…</h2>
-  <p class="muted">Something you paid for the whole party. Everyone coming pays an equal share, and +1s count.</p>
+  <p class="muted">Something you paid for the whole party. Two receipts? Type 18.40 + 6.25 and we add them up.</p>
   <div class="ui-stack">
     <label class="ui-field"><span>What for</span>
       <anvil-component type="TextBox" name="what_box" prop:placeholder="Wine, ice, the roast…"></anvil-component>
@@ -9,8 +9,15 @@
     <div class="ui-field"><span class="pt-spend-l" anvil:dom-node="amount_label">How much</span>
       <div class="ui-row pt-spend-amt">
         <b class="cur" anvil:dom-node="cur" aria-hidden="true"></b>
-        <anvil-component type="TextBox" name="amount_box" prop:type="number" prop:placeholder="24.50"></anvil-component>
+        <anvil-component type="TextBox" name="amount_box" prop:placeholder="24.50"></anvil-component>
       </div>
+    </div>
+    <div class="ui-field"><span>Who shares it</span>
+      <div class="ui-seg" role="group" aria-label="Who shares it">
+        <anvil-component type="Button" name="all_button" prop:text="Everyone coming" prop:role='["seg", "on"]'></anvil-component>
+        <anvil-component type="Button" name="drinks_button" prop:text="Only who drinks alcohol" prop:role='["seg"]'></anvil-component>
+      </div>
+      <span class="small muted" anvil:dom-node="who_hint"></span>
     </div>
     <anvil-component type="Label" name="msg" prop:role='["msg-error"]' prop:visible="false"></anvil-component>
     <div class="ui-row end">

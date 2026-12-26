@@ -1,0 +1,37 @@
+<anvil-form layout="Plan_Friday.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap pfnd-kitchen">
+      <a class="pfnd-back" href="#" anvil:dom-node="back"><i class="ic ic-back"></i>Back to the party</a>
+      <h1>Dinner on the table at the right time</h1>
+      <p class="pfnd-lead">Say when you want to eat and what goes in the oven. The times below work back from there. <span anvil:dom-node="party"></span></p>
+      <div class="ui-row pfnd-steps pfnd-noprint">
+        <label class="ui-field"><span>On the table at</span><anvil-component type="TextBox" name="serve_box" prop:type="time"></anvil-component></label>
+        <div class="ui-field"><span>Ovens</span><div class="ui-seg" role="group" aria-label="Ovens"><anvil-component type="RepeatingPanel" name="oven_panel" prop:item_template="Plan_Friday.Items.PickBtn" prop:role='["contents"]'></anvil-component></div></div><div class="ui-field"><span>Oven in</span><div class="ui-seg" role="group" aria-label="Oven in"><anvil-component type="RepeatingPanel" name="unit_panel" prop:item_template="Plan_Friday.Items.PickBtn" prop:role='["contents"]'></anvil-component></div></div>
+      </div>
+      <section class="pfnd-open">
+        <div class="pfnd-noprint"><anvil-component type="RepeatingPanel" name="items_panel" prop:item_template="Plan_Friday.Items.CookRow" prop:role='["pfnd-cooks"]'></anvil-component></div>
+        <p class="muted" anvil:name="no_items">Nothing to cook yet. Add a dish, or start from one of these.</p>
+        <div class="ui-row pfnd-noprint"><anvil-component type="Button" name="add_button" prop:text="Add a dish" prop:role='["btn", "btn-primary", "btn-sm", "ic-plus"]'></anvil-component><anvil-component type="Button" name="menu_button" prop:text="My dishes from the menu" prop:role='["btn", "btn-sm", "ic-utensils"]'></anvil-component><anvil-component type="Button" name="kit_button" prop:text="Start from the kit" prop:role='["btn", "btn-sm", "ic-sparkle"]'></anvil-component></div>
+        <p class="small muted pfnd-noprint" anvil:dom-node="saved" role="status"></p>
+        <div class="pfnd-clash" anvil:name="clash_part" role="status"><p anvil:dom-node="clash"></p><anvil-component type="Button" name="fix_button" prop:text="Move them apart for me" prop:role='["btn", "btn-sm", "ic-clock"]'></anvil-component></div>
+        <p class="muted" anvil:dom-node="share"></p>
+      </section>
+      <div class="pfnd-two">
+        <section class="pfnd-open">
+          <h2>Your evening, step by step</h2>
+          <anvil-component type="RepeatingPanel" name="time_panel" prop:item_template="Plan_Friday.Items.TimeRow" prop:role='["pfnd-times"]'></anvil-component>
+          <h3 class="pfnd-h3">Cooked through?</h3>
+          <anvil-component type="RepeatingPanel" name="safe_panel" prop:item_template="Plan_Friday.Items.QtyRow" prop:role='["pfnd-safe"]'></anvil-component>
+          <div class="ui-row pfnd-noprint"><anvil-component type="Button" name="print_button" prop:text="Print this plan" prop:role='["btn", "btn-sm", "ic-print"]'></anvil-component></div>
+        </section>
+        <section class="pfnd-open">
+          <h2>How much to buy</h2>
+          <div class="ui-row pfnd-steps pfnd-noprint"><div class="ui-field"><span>Adults</span><div class="pt-step" role="group" aria-label="Adults"><anvil-component type="Button" name="adults_less" prop:text="−" prop:role='["step"]'></anvil-component><anvil-component type="Label" name="adults_n" prop:role='["step-n"]'></anvil-component><anvil-component type="Button" name="adults_more" prop:text="+" prop:role='["step"]'></anvil-component></div></div><div class="ui-field"><span>Children</span><div class="pt-step" role="group" aria-label="Children"><anvil-component type="Button" name="kids_less" prop:text="−" prop:role='["step"]'></anvil-component><anvil-component type="Label" name="kids_n" prop:role='["step-n"]'></anvil-component><anvil-component type="Button" name="kids_more" prop:text="+" prop:role='["step"]'></anvil-component></div></div><div class="ui-field"><span>Adults not drinking alcohol</span><div class="pt-step" role="group" aria-label="Adults not drinking alcohol"><anvil-component type="Button" name="dry_less" prop:text="−" prop:role='["step"]'></anvil-component><anvil-component type="Label" name="dry_n" prop:role='["step-n"]'></anvil-component><anvil-component type="Button" name="dry_more" prop:text="+" prop:role='["step"]'></anvil-component></div></div><div class="ui-field"><span>Weights in</span><div class="ui-seg" role="group" aria-label="Weights in"><anvil-component type="RepeatingPanel" name="weight_panel" prop:item_template="Plan_Friday.Items.PickBtn" prop:role='["contents"]'></anvil-component></div></div></div>
+          <p anvil:dom-node="for_whom"></p>
+          <anvil-component type="RepeatingPanel" name="qty_panel" prop:item_template="Plan_Friday.Items.QtyRow" prop:role='["pfnd-qtys"]'></anvil-component>
+          <p class="small muted">Two food writers disagree about wine: Food Network counts one bottle for every eight guests, America's Test Kitchen about one each. Ours is a ceiling for the adults who drink, and good water matters more.</p>
+        </section>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -4,7 +4,10 @@
     <span class="nm"><span anvil:dom-node="name"></span><b anvil:dom-node="plus"></b><span class="muted small" anvil:dom-node="you"></span></span>
     <span class="ic-row">
       <span class="ui-badge brand" anvil:name="host_badge">Host</span>
+      <span class="ui-badge good" anvil:name="late_badge"><span anvil:dom-node="late"></span></span>
+      <span class="ui-badge" anvil:name="byhost_badge">Added by the host</span>
       <span class="ui-badge" anvil:name="diet_badge"><span anvil:dom-node="diet"></span></span>
+      <anvil-component type="Button" name="edit_button" prop:text="Edit" prop:role='["btn", "btn-ghost", "btn-icon", "btn-sm", "ic-edit"]'></anvil-component>
       <anvil-component type="Button" name="kick_button" prop:text="Remove" prop:role='["btn", "btn-ghost", "btn-icon", "btn-sm", "ic-x", "pt-kick"]'></anvil-component>
     </span>
   </div>

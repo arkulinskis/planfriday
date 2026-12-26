@@ -1,0 +1,18 @@
+<div class="ui pt-dlg">
+  <h2 class="dlg-h" anvil:dom-node="title"></h2>
+  <p class="muted" anvil:dom-node="lead"></p>
+  <div class="ui-stack">
+    <div class="ui-stack" anvil:name="full_part">
+      <label class="ui-field"><span>Name</span><anvil-component type="TextBox" name="name_box" prop:placeholder="Grandma"></anvil-component></label>
+      <div class="ui-field"><span>Coming?</span><div class="ui-seg" role="group" aria-label="Coming?"><anvil-component type="RepeatingPanel" name="rsvp_panel" prop:item_template="Plan_Friday.Items.PickBtn" prop:role='["contents"]'></anvil-component></div></div>
+      <div class="ui-row pfnd-steps"><div class="ui-field"><span>Extra people</span><div class="pt-step" role="group" aria-label="Extra people"><anvil-component type="Button" name="plus_less" prop:text="−" prop:role='["step"]'></anvil-component><anvil-component type="Label" name="plus_n" prop:role='["step-n"]'></anvil-component><anvil-component type="Button" name="plus_more" prop:text="+" prop:role='["step"]'></anvil-component></div></div><div class="ui-field"><span>Of them, children</span><div class="pt-step" role="group" aria-label="Of them, children"><anvil-component type="Button" name="kids_less" prop:text="−" prop:role='["step"]'></anvil-component><anvil-component type="Label" name="kids_n" prop:role='["step-n"]'></anvil-component><anvil-component type="Button" name="kids_more" prop:text="+" prop:role='["step"]'></anvil-component></div></div><div class="ui-field"><span>Adults not drinking alcohol</span><div class="pt-step" role="group" aria-label="Adults not drinking alcohol"><anvil-component type="Button" name="dry_less" prop:text="−" prop:role='["step"]'></anvil-component><anvil-component type="Label" name="dry_n" prop:role='["step-n"]'></anvil-component><anvil-component type="Button" name="dry_more" prop:text="+" prop:role='["step"]'></anvil-component></div></div></div>
+      <div class="ui-field"><span>Diet</span><div class="pt-diets" role="group" aria-label="Diet"><anvil-component type="RepeatingPanel" name="diet_panel" prop:item_template="Plan_Friday.Items.PickBtn" prop:role='["contents"]'></anvil-component></div></div>
+    </div>
+    <div class="ui-field"><span anvil:dom-node="alg_l"></span><div class="pt-diets" role="group" aria-label="Allergens"><anvil-component type="RepeatingPanel" name="alg_panel" prop:item_template="Plan_Friday.Items.PickBtn" prop:role='["contents"]'></anvil-component></div></div>
+    <label class="ui-field"><span>In one line <em>(optional)</em></span><anvil-component type="TextBox" name="text_box" prop:placeholder="Even traces of hazelnut. I carry a pen."></anvil-component></label>
+    <div anvil:name="share_part"><anvil-component type="CheckBox" name="share_box" prop:text="Show my name with it to the other guests, so whoever cooks can ask me"></anvil-component></div>
+    <p class="small muted" anvil:dom-node="privacy"></p>
+    <anvil-component type="Label" name="msg" prop:role='["msg-error"]' prop:visible="false"></anvil-component>
+    <div class="ui-row end"><anvil-component type="Button" name="clear_button" prop:text="Remove my allergies" prop:role='["btn", "btn-ghost"]'></anvil-component><anvil-component type="Button" name="cancel_button" prop:text="Cancel" prop:role='["btn", "btn-ghost"]'></anvil-component><anvil-component type="Button" name="save_button" prop:text="Save" prop:role='["btn", "btn-primary", "ic-check"]'></anvil-component></div>
+  </div>
+</div>

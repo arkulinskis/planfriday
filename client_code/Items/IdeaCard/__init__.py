@@ -24,5 +24,7 @@ class IdeaCard(IdeaCardTemplate):
         day, part = i["slots"][0]
         d["best"].textContent = pf.day_name(pf.add_days(pf.friday(0), day)) + " " + pf.part_label(part).lower()
         d["menu"].textContent = " · ".join(m + (" ×%d" % k if k > 1 else "") for m, k in i["menu"])
+        d["kit"].setAttribute("href", router.href("kit", i["key"]))
+        d["kit"].setAttribute("aria-label", "See the kit: " + i["name"])
         d["order"].setAttribute("href", router.href("new", i["key"]))
         d["order"].setAttribute("aria-label", "Order this party: " + i["name"])

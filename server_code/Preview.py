@@ -73,7 +73,7 @@ def card(p):
     guests = list(app_tables.guests.search(party=p))
     dishes = list(app_tables.dishes.search(party=p))
     st = Guests.stats(p, guests, dishes)
-    host = (C.name_of(p["host"]) or "the host").split(" ")[0]
+    host = C.public_name(p["host"], "a friend").split(" ")[0]
     title = "%s · hosted by %s" % (p["title"], host)
     bits = []
     if p["chosen"]:
@@ -118,7 +118,9 @@ def preview_html(origin, token):
         page_title = s["title"]
     path = "/p/" + urllib.parse.quote(safe, safe="-_") if safe else "/"
     target = "/#p/" + urllib.parse.quote(safe, safe="-_") if safe else "/"
-    e = html.escape
+
+    def e(v):
+        return html.escape(str(v))
     img = "%s/_/theme/%s" % (o, image)
     return """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -133,10 +135,10 @@ def preview_html(origin, token):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%(title)s">
 <meta name="twitter:description" content="%(desc)s"><meta name="twitter:image" content="%(img)s">
 <link rel="icon" href="%(o)s/_/theme/icon-512.png">
-<meta name="theme-color" content="#c62a1f">
+<meta name="theme-color" content="#FAF4E8">
 <style>
-:root{--bg:#f2e8d3;--ink:#1f1a14;--red:#c62a1f;color-scheme:light dark}
-@media (prefers-color-scheme: dark){:root{--bg:#1a1611;--ink:#f1e6cf;--red:#ff6a50}}
+:root{--bg:#faf4e8;--ink:#2b2a27;--red:#4a5e4e;color-scheme:light dark}
+@media (prefers-color-scheme: dark){:root{--bg:#22211e;--ink:#f3ecdd;--red:#a9c4ae}}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);
 font:18px/1.5 Georgia,"Times New Roman",serif;text-align:center;padding:16px;box-sizing:border-box}
 a{color:var(--red);font-weight:700}

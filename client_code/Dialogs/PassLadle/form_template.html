@@ -1,0 +1,14 @@
+<div class="ui pt-dlg">
+  <h2 class="dlg-h">Whose turn is it to host?</h2>
+  <div class="ui-stack" anvil:name="pick_part">
+    <p class="muted">They get your plan ready to use: the name, the picture, the menu and your cooking times. Nothing about your guests, your address or your notes goes along.</p>
+    <div class="pt-diets" role="group" aria-label="Pick a guest"><anvil-component type="RepeatingPanel" name="who_panel" prop:item_template="Plan_Friday.Items.PickBtn" prop:role='["contents"]'></anvil-component></div>
+  </div>
+  <div class="ui-stack" anvil:name="link_part">
+    <p anvil:dom-node="done"></p>
+    <anvil-component type="TextBox" name="link_box"></anvil-component>
+    <div class="ui-row"><anvil-component type="Button" name="copy_button" prop:text="Copy the message" prop:role='["btn", "btn-primary", "ic-copy"]'></anvil-component><anvil-component type="Button" name="share_button" prop:text="Share" prop:role='["btn", "ic-share"]'></anvil-component><a class="ui-btn" target="_blank" rel="noopener" anvil:dom-node="wa"><i class="ic ic-chat"></i>WhatsApp</a></div>
+    <p class="small muted">The link works once. Passing the ladle to someone else switches this one off.</p>
+  </div>
+  <div class="ui-row end"><anvil-component type="Button" name="close_button" prop:text="Close" prop:role='["btn", "btn-ghost"]'></anvil-component></div>
+</div>
