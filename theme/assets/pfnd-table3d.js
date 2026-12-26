@@ -175,7 +175,7 @@
       more.forEach(function (g, i) { var q = spot(own + i); g.position.set(q[0], TOP + .03, q[1]); g.scale.setScalar(1.12); });
       folks.forEach(function (f, i) {
         /* fill the far side first, then round the ends; the near side only when the table is full */
-        var order = i % 2 ? (i + 1) / 2 : -i / 2, a = -Math.PI / 2 + order * (n > 1 ? span / n : 0);
+        var order = i % 2 ? (i + 1) / 2 : -i / 2, a = -Math.PI / 2 + (order - (n % 2 ? 0 : .5)) * (n > 1 ? span / n : 0);   /* an even number sits evenly round the middle */
         var cx = Math.cos(a), cz = Math.sin(a);
         f.to = { x: cx * (RX + .5), z: cz * (RZ + .52), ry: Math.atan2(-cx * (RX + .5) * .8, -cz * (RZ + .5)), px: cx * (RX - .42), pz: cz * (RZ - .33), near: cz > .3 };
         if (f.d) { var sp = spot(di++); f.to.dx = sp[0]; f.to.dz = sp[1]; }

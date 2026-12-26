@@ -175,6 +175,8 @@ def _kitty_rows(**where):
         return []
     try:
         return list(kitty.search(**where))
+    except C.TransactionConflict:
+        raise   # two people saved at once: Anvil runs the whole call again
     except Exception as e:
         print("demo kitty rows unreadable: %r" % (e,))
         return []

@@ -1565,3 +1565,5 @@ textarea.anvil-role-pt-nudge-msg { font: 400 .98rem/1.45 var(--font-body); }
 .ui .anvil-role-pt-warn { padding: 10px 12px !important; }
 .pfnd-cook .f :is(input, select) { height: 46px; box-sizing: border-box; margin: 0; }
 .pfnd-styles { margin-bottom: 14px; }
+.anvil-role-dlg-title, .anvil-modal-title, .anvil-modal-content .ui h2.dlg-h { font-weight: 400; }
+.pfnd-btnrow, .pt :has(> .anvil-role-link-btn) { column-gap: 18px; }

@@ -11,7 +11,7 @@ import re
 
 import anvil.server
 import anvil.users
-from anvil.tables import app_tables
+from anvil.tables import TransactionConflict, app_tables
 
 
 def now():
@@ -88,6 +88,8 @@ def row_by_id(table, row_id):
         return None
     try:
         return table.get_by_id(row_id)
+    except TransactionConflict:
+        raise
     except Exception:
         return None
 
@@ -110,6 +112,8 @@ def table(name):
     """An app table, or None while the live database doesn't have it yet."""
     try:
         return getattr(app_tables, name)
+    except TransactionConflict:
+        raise
     except Exception:
         return None
 
@@ -118,6 +122,8 @@ def col(row, name, default=None):
     """A column that may not exist yet in the live database (the default then, and for empty values)."""
     try:
         v = row[name]
+    except TransactionConflict:
+        raise
     except Exception:
         return default
     return default if v is None else v
@@ -128,6 +134,8 @@ def set_col(row, name, value):
     try:
         row[name] = value
         return True
+    except TransactionConflict:
+        raise
     except Exception:
         return False
 

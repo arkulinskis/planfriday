@@ -712,7 +712,7 @@ class Party(PartyTemplate):
         veg = (diets.get("veg") or 0) + (diets.get("vegan") or 0)
         veg_dishes = len([x for x in dishes if "veg" in x["tags"] or "vegan" in x["tags"]])
         if veg and len(dishes) >= 3 and veg_dishes < 2:
-            warn.append("Only %s tagged vegetarian for %s." % (state.plural(veg_dishes, "dish is", "dishes are"), state.plural(veg, "veggie guest")))
+            warn.append("Nothing is tagged vegetarian yet, for %s." % state.plural(veg, "veggie guest") if not veg_dishes else "Only %s tagged vegetarian for %s." % (state.plural(veg_dishes, "dish is", "dishes are"), state.plural(veg, "veggie guest")))
         if diets.get("vegan") and dishes and not any("vegan" in x["tags"] for x in dishes):
             warn.append("Nothing on the menu is tagged vegan yet.")
         if diets.get("gf") and len(dishes) >= 3 and not any("gf" in x["tags"] for x in dishes):

@@ -470,6 +470,8 @@ def kitty_view(p, g, guests, is_host, admin):
         return None
     try:
         rows = _by_created(kitty.search(party=p))
+    except C.TransactionConflict:
+        raise   # two people saved at once: Anvil runs the whole call again
     except Exception as e:
         print("kitty_view: kitty search failed: %r" % (e,))
         return None
