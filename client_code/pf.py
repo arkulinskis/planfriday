@@ -520,7 +520,7 @@ def nudge_lists(V):
     for cat in p["categories"]:
         mc = menu.get(cat)
         if mc and mc["have"] < mc["wanted"]:
-            wanted.append("%d × %s" % (mc["wanted"] - mc["have"], cat.lower()))
+            wanted.append("%d\u00a0×\u00a0%s" % (mc["wanted"] - mc["have"], cat.lower()))
     return {"unticked": unticked, "maybe": maybe, "wanted": wanted}
 
 

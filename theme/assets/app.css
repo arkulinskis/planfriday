@@ -1527,7 +1527,7 @@ textarea.anvil-role-pt-nudge-msg { font: 400 .98rem/1.45 var(--font-body); }
 .pfp-end { margin-top: 4mm; }
 .pfp-grid { display: grid; grid-template-columns: 90mm 90mm; grid-auto-rows: 84mm; justify-content: center; align-content: center; }
 .pfp-tent { position: relative; outline: .3mm dashed #999; }
-.pfp-tent::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: .3mm dotted #999; }
+.pfp-tent::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: .55mm dotted #888; }
 .pfp-face { position: relative; height: 42mm; box-sizing: border-box; padding: 4mm 7mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
 .pfp-up { transform: rotate(180deg); }
 .pfp-face .pfp-orn { width: 22mm; height: 9mm; }
@@ -1567,3 +1567,7 @@ textarea.anvil-role-pt-nudge-msg { font: 400 .98rem/1.45 var(--font-body); }
 .pfnd-styles { margin-bottom: 14px; }
 .anvil-role-dlg-title, .anvil-modal-title, .anvil-modal-content .ui h2.dlg-h { font-weight: 400; }
 .pfnd-btnrow, .pt :has(> .anvil-role-link-btn) { column-gap: 18px; }
+@media print { .ui-shell { background-image: none !important; } }
+.pfnd-cook .f > :has(> select) { margin: 0 !important; padding: 0 !important; }
+.anvil-role-app-dialog .anvil-modal-footer :is(button, .btn) { font: 700 1rem/1.2 var(--font-body); padding: 11px 18px; margin-left: 8px; color: var(--c-ink); background: none; border: 2px solid var(--c-rule); border-radius: var(--sk-radius); box-shadow: none; }
+.anvil-role-app-dialog .anvil-alert-footer-button-panel > :last-child button { background: var(--c-brand); color: #2B2A27; }
